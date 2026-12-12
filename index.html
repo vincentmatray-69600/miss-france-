@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pronos Miss France</title>
-<meta name="claude:search" content="Jeu de pronostics familial pour la soirée Miss France : chaque joueur choisit son Top 15, son Top 5 puis le classement final au fil de l'émission, depuis son téléphone. Les pronos et le classement s'échangent par lien WhatsApp ou SMS. Page bleu nuit et or avec couronne, façon tableau de score de soirée télé.">
+<meta name="claude:search" content="Jeu de pronostics familial pour la soirée Miss France : chaque joueur choisit son Top 12, son Top 5 puis le classement final au fil de l'émission, depuis son téléphone. Les pronos et le classement s'échangent par lien WhatsApp ou SMS. Page bleu nuit et or avec couronne, façon tableau de score de soirée télé.">
 <meta name="description" content="Faites vos pronos Miss France en famille et suivez le classement en direct.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
@@ -176,7 +176,7 @@ body.tv .lbr .pos{font-size:clamp(34px,5vw,56px)}
       <h3>Barème</h3>
       <div class="rules">
         <div><b>10 pts</b><br>Ta Miss France (choisie avant l'émission) est couronnée. 3 pts si elle finit dans le Top 5.</div>
-        <div><b>1 pt</b><br>par candidate trouvée dans le Top 15.</div>
+        <div><b>1 pt</b><br>par candidate trouvée dans le Top 12.</div>
         <div><b>3 pts</b><br>par candidate trouvée dans le Top 5.</div>
         <div><b>4 pts</b><br>par place exacte au classement final, 10 pts pour la Miss France exacte.</div>
       </div>
@@ -245,8 +245,8 @@ const COLORS=['#e0336f','#2f7bf6','#d9a92b','#19a974','#8e44ad','#ff7a1a','#00a3
 const RANKS=['Miss France','1re dauphine','2e dauphine','3e dauphine','4e dauphine'];
 const FIELDS=['winner','top15','top5','final'];
 const STAGES=[
-  {t:'Avant l\'émission',d:'Top 15 + ta Miss'},
-  {t:'Top 15 annoncé',d:'Pronos Top 5'},
+  {t:'Avant l\'émission',d:'Top 12 + ta Miss'},
+  {t:'Top 12 annoncé',d:'Pronos Top 5'},
   {t:'Top 5 annoncé',d:'Classement final'},
   {t:'Couronnement',d:'Verdict'}];
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -257,6 +257,9 @@ let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.cands))S=fresh();
 if(S.host===undefined)S.host=true;
+/* Top 12 depuis 2026 : on garde les 12 premiers choix des pronos faits avec 15 */
+let trimmed=false;for(const p of S.players||[]){const k=p.picks;if(k&&k.top15&&k.top15.length>12){k.top15=k.top15.slice(0,12);trimmed=true}}
+if(S.res.top15.length>12&&S.phase===0)S.res.top15=S.res.top15.slice(0,12);
 /* ajoute les noms 2027 aux parties enregistrées avant leur publication */
 for(const [r,n] of MISSES){const c=S.cands.find(x=>x.region===r);if(c){if(!c.name)c.name=n}else if(S.phase===0)S.cands.push({id:uid(),region:r,name:n})}
 let draftRes;const resetDraft=()=>{draftRes={top15:[...S.res.top15],top5:[...S.res.top5],final:[...S.res.final]}};resetDraft();
@@ -302,9 +305,9 @@ function unpackGame(G){
   if(!G||!Array.isArray(G.c)||!Array.isArray(G.p)||!Array.isArray(G.r))throw 0;
   const cands=G.c.slice(0,60).map(x=>({id:uid(),region:String(x[0]).slice(0,40),name:String(x[1]||'').slice(0,60)}));
   const id=i=>cands[i]?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(id).filter(Boolean).slice(0,n);
-  return {cands,phase:Math.max(0,Math.min(3,G.ph|0)),res:{top15:L(G.r[0],15),top5:L(G.r[1],5),final:L(G.r[2],5)},
+  return {cands,phase:Math.max(0,Math.min(3,G.ph|0)),res:{top15:L(G.r[0],12),top5:L(G.r[1],5),final:L(G.r[2],5)},
     players:G.p.slice(0,40).map(x=>({id:uid(),name:String(x[0]).slice(0,20),color:/^#[0-9a-f]{6}$/i.test(x[1])?x[1]:'#888888',
-      picks:{winner:id(x[2])||null,top15:L(x[3],15),top5:L(x[4],5),final:L(x[5],5)}})),cur:null,host:false};
+      picks:{winner:id(x[2])||null,top15:L(x[3],12),top5:L(x[4],5),final:L(x[5],5)}})),cur:null,host:false};
 }
 function mergeGame(N){
   const fresh0=!S.players.length&&S.phase===0;
@@ -330,7 +333,7 @@ function importPicks(o){
   const rid=r=>S.cands.find(c=>c.region===r)?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(rid).filter(Boolean).slice(0,n);
   let p=byName(o.n);
   if(!p){p={id:uid(),name:String(o.n).slice(0,20),color:COLORS[S.players.length%COLORS.length],picks:blank()};S.players.push(p)}
-  const k=picks(p),inc={winner:rid(o.w)||null,top15:L(o.a,15),top5:L(o.b,5),final:L(o.c,5)};
+  const k=picks(p),inc={winner:rid(o.w)||null,top15:L(o.a,12),top5:L(o.b,5),final:L(o.c,5)};
   if(S.phase>=1)inc.top5=inc.top5.filter(id=>S.res.top15.includes(id));
   if(S.phase>=2)inc.final=inc.final.filter(id=>S.res.top5.includes(id));
   const open=[S.phase===0,S.phase===0,S.phase===1,S.phase===2];
@@ -353,11 +356,11 @@ function shareData(kind){
   const url=base();
   if(kind==='invite')return {title:'Inviter la famille',text:`👑 Ce soir, pronos Miss France en famille !\nOuvre ce lien, touche ton prénom et fais tes pronos :`,url:url+'#g='+b64(JSON.stringify(packGame()))};
   if(kind==='picks'){const p=player(S.cur);if(!p)return null;const k=picks(p);
-    const what=['Ma Miss France et mon Top 15','Mon Top 5','Mon classement final','Mes pronos'][S.phase];
-    let sum=S.phase===0?`Ma Miss : ${k.winner?label(cand(k.winner)):'—'} · Top 15 : ${k.top15.length}/15`:S.phase===1?`Top 5 : ${k.top5.map(id=>label(cand(id))).join(', ')||'—'}`:S.phase===2?k.final.map((id,i)=>`${i+1}. ${label(cand(id))}`).join('\n'):'';
+    const what=['Ma Miss France et mon Top 12','Mon Top 5','Mon classement final','Mes pronos'][S.phase];
+    let sum=S.phase===0?`Ma Miss : ${k.winner?label(cand(k.winner)):'—'} · Top 12 : ${k.top15.length}/12`:S.phase===1?`Top 5 : ${k.top5.map(id=>label(cand(id))).join(', ')||'—'}`:S.phase===2?k.final.map((id,i)=>`${i+1}. ${label(cand(id))}`).join('\n'):'';
     return {title:'Envoyer mes pronos à l\'hôte',text:`💌 ${what} (${p.name})\n${sum}\nL'hôte touche ce lien pour les enregistrer :`,url:url+'#p='+b64(JSON.stringify(packPicks(p)))}}
   const rows=ranked(),ph=S.phase;
-  const head=['👑 Pronos Miss France : les joueurs','👑 Classement après le Top 15','👑 Classement après le Top 5','👑 Classement final des pronos'][ph];
+  const head=['👑 Pronos Miss France : les joueurs','👑 Classement après le Top 12','👑 Classement après le Top 5','👑 Classement final des pronos'][ph];
   const lines=rows.map(r=>`${MEDALS[r.pos-1]||r.pos+'.'} ${r.p.name} : ${r.s.total} pt${r.s.total>1?'s':''}`).join('\n')||'—';
   const next=['Pas encore fait tes pronos ? Ouvre le lien :','À vous : faites vos pronos Top 5 avec le lien 👇','À vous : votre classement final avec le lien 👇',`✨ ${label(cand(S.res.final[0]))} est Miss France ! Le détail :`][ph];
   return {title:'Partager le classement',text:`${head}\n${lines}\n\n${next}`,url:url+'#g='+b64(JSON.stringify(packGame()))};
@@ -407,9 +410,9 @@ function renderPick(){
   const k=picks(p),ph=S.phase;let h='';
   if(ph===0){
     h+=`<div class="card"><h2>1. Ta Miss France</h2><p class="mute">Qui sera couronnée ? Touche une candidate (10 pts si tu as raison).</p>${picker(allIds(),k.winner?[k.winner]:[],false,'data-win')}</div>`;
-    h+=`<div class="card"><h2>2. Ton Top 15</h2><p>Touche les 15 candidates qui passeront la première sélection. <span class="counter">${k.top15.length}/15</span></p><div class="bar"><i style="width:${k.top15.length/15*100}%"></i></div>${picker(allIds(),k.top15,false,'data-t15')}</div>`;
+    h+=`<div class="card"><h2>2. Ton Top 12</h2><p>Touche les 12 candidates qui passeront la première sélection. <span class="counter">${k.top15.length}/12</span></p><div class="bar"><i style="width:${k.top15.length/12*100}%"></i></div>${picker(allIds(),k.top15,false,'data-t15')}</div>`;
   }else if(ph===1){
-    h+=`<div class="card"><h2>Ton Top 5</h2><p>Le Top 15 est tombé ! Parmi elles, lesquelles iront en finale ? <span class="counter">${k.top5.length}/5</span></p><div class="bar"><i style="width:${k.top5.length/5*100}%"></i></div>${picker(S.res.top15,k.top5,false,'data-t5')}</div>`;
+    h+=`<div class="card"><h2>Ton Top 5</h2><p>Le Top 12 est tombé ! Parmi elles, lesquelles iront en finale ? <span class="counter">${k.top5.length}/5</span></p><div class="bar"><i style="width:${k.top5.length/5*100}%"></i></div>${picker(S.res.top15,k.top5,false,'data-t5')}</div>`;
   }else if(ph===2){
     h+=`<div class="card"><h2>Ton classement final</h2><p>Touche les finalistes dans l'ordre : d'abord ta Miss France, puis la 1re dauphine, etc. Touche à nouveau pour retirer.</p>${finalSlots(k.final)}${picker(S.res.top5,k.final,true,'data-fin')}</div>`;
   }else{
@@ -418,25 +421,25 @@ function renderPick(){
   }
   const r=S.res;
   if(ph<3)h+=`<div class="card hi"><p><b>Tes choix sont enregistrés sur ce téléphone.</b> ${S.host?'Si tu es l\'hôte, rien d\'autre à faire. Sinon, e':'E'}nvoie-les à l'hôte pour qu'ils comptent dans le classement :</p><button class="btn gold big" type="button" data-share="picks">Envoyer mes pronos</button></div>`;
-  h+=`<div class="card"><h3>Récap de tes pronos</h3><p><b>Ta Miss :</b> ${tagList(k.winner?[k.winner]:[],ph>=3?[r.final[0]]:null)}</p><p><b>Top 15 :</b> ${tagList(k.top15,ph>=1?r.top15:null)}</p>${ph>=1?`<p><b>Top 5 :</b> ${tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}${ph>=2?`<p><b>Classement :</b> ${finalTags(k.final,ph)}</p>`:''}</div>`;
+  h+=`<div class="card"><h3>Récap de tes pronos</h3><p><b>Ta Miss :</b> ${tagList(k.winner?[k.winner]:[],ph>=3?[r.final[0]]:null)}</p><p><b>Top 12 :</b> ${tagList(k.top15,ph>=1?r.top15:null)}</p>${ph>=1?`<p><b>Top 5 :</b> ${tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}${ph>=2?`<p><b>Classement :</b> ${finalTags(k.final,ph)}</p>`:''}</div>`;
   z.innerHTML=h;renderSend();
 }
 function renderSend(){
   const p=player(S.cur),bar=$('sendbar');
   bar.hidden=!p||S.phase>=3;if(bar.hidden)return;
   const k=picks(p);
-  $('sendInfo').innerHTML=S.phase===0?`Miss <b>${k.winner?'✓':'—'}</b> · Top 15 <b>${k.top15.length}/15</b>`:S.phase===1?`Top 5 <b>${k.top5.length}/5</b>`:`Classement <b>${k.final.length}/5</b>`;
+  $('sendInfo').innerHTML=S.phase===0?`Miss <b>${k.winner?'✓':'—'}</b> · Top 12 <b>${k.top15.length}/12</b>`:S.phase===1?`Top 5 <b>${k.top5.length}/5</b>`:`Classement <b>${k.final.length}/5</b>`;
 }
 function renderBoard(){
   const rows=ranked(),max=Math.max(1,...rows.map(r=>r.s.total));
-  $('lbSub').textContent=S.phase===0?'Les points tombent dès que le Top 15 est annoncé.':S.phase===3?'Classement définitif.':'Classement provisoire, il reste des points à gagner.';
-  $('lb').innerHTML=rows.length?rows.map(r=>`<div class="lbr ${r.pos===1&&r.s.total>0?'first':''}"><div class="pos">${r.pos}</div><div><b style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${esc(r.p.color)}"></span>${esc(r.p.name)}</b><div class="bar"><i style="width:${r.s.total/max*100}%"></i></div><div class="det">Miss ${r.s.winner} · Top 15 ${r.s.top15} · Top 5 ${r.s.top5} · Final ${r.s.final}</div></div><div class="pts">${r.s.total}<small> pts</small></div></div>`).join(''):'<p class="mute">Aucun joueur pour l\'instant.</p>';
+  $('lbSub').textContent=S.phase===0?'Les points tombent dès que le Top 12 est annoncé.':S.phase===3?'Classement définitif.':'Classement provisoire, il reste des points à gagner.';
+  $('lb').innerHTML=rows.length?rows.map(r=>`<div class="lbr ${r.pos===1&&r.s.total>0?'first':''}"><div class="pos">${r.pos}</div><div><b style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${esc(r.p.color)}"></span>${esc(r.p.name)}</b><div class="bar"><i style="width:${r.s.total/max*100}%"></i></div><div class="det">Miss ${r.s.winner} · Top 12 ${r.s.top15} · Top 5 ${r.s.top5} · Final ${r.s.final}</div></div><div class="pts">${r.s.total}<small> pts</small></div></div>`).join(''):'<p class="mute">Aucun joueur pour l\'instant.</p>';
   $('reveal').textContent=revealAll?'Masquer l\'étape en cours':'Tout révéler';
   const ph=S.phase,r=S.res,hid=n=>`<span class="mute">${n} choisie(s), caché</span>`;
   $('allPicks').innerHTML=S.players.map(p=>{const k=picks(p),h0=ph===0&&!revealAll,h1=ph===1&&!revealAll,h2=ph===2&&!revealAll;
     return `<details><summary><span class="dot" style="background:${esc(p.color)};margin-right:8px"></span>${esc(p.name)}</summary>
     <p><b>Ta Miss :</b> ${h0?hid(k.winner?1:0):tagList(k.winner?[k.winner]:[],ph>=3?[r.final[0]]:null)}</p>
-    <p><b>Top 15 :</b> ${h0?hid(k.top15.length):tagList(k.top15,ph>=1?r.top15:null)}</p>
+    <p><b>Top 12 :</b> ${h0?hid(k.top15.length):tagList(k.top15,ph>=1?r.top15:null)}</p>
     ${ph>=1?`<p><b>Top 5 :</b> ${h1?hid(k.top5.length):tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}
     ${ph>=2?`<p><b>Classement :</b> ${h2?hid(k.final.length):finalTags(k.final,ph)}</p>`:''}</details>`}).join('')||'<p class="mute">—</p>';
 }
@@ -451,7 +454,7 @@ function renderRes(){
     h+=`<div class="card hi"><h2>Étape validée</h2><p>${msg}</p><button class="btn wa big" type="button" data-share="board">Partager le classement</button></div>`;
   }
   if(ph===0){
-    h+=`<div class="card"><p class="mute">Les résultats officiels arrivent aussi automatiquement sur tous les téléphones pendant la soirée (vérification toutes les minutes). Tu peux les saisir toi-même si tu es plus rapide.</p></div><div class="card"><h2>Le Top 15</h2>${waiting('top15',15)}<p>Quand il est annoncé, coche les 15 candidates. <span class="counter">${d.top15.length}/15</span></p>${picker(allIds(),d.top15,false,'data-r15')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.top15.length!==15?'disabled':''}>Valider le Top 15</button></div></div>`;
+    h+=`<div class="card"><p class="mute">Les résultats officiels arrivent aussi automatiquement sur tous les téléphones pendant la soirée (vérification toutes les minutes). Tu peux les saisir toi-même si tu es plus rapide.</p></div><div class="card"><h2>Le Top 12</h2>${waiting('top15',12)}<p>Quand il est annoncé, coche les 12 candidates. <span class="counter">${d.top15.length}/12</span></p>${picker(allIds(),d.top15,false,'data-r15')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.top15.length!==12?'disabled':''}>Valider le Top 12</button></div></div>`;
   }else if(ph===1){
     h+=`<div class="card"><h2>Le Top 5</h2>${waiting('top5',5)}<p>Coche les 5 finalistes. <span class="counter">${d.top5.length}/5</span></p>${picker(S.res.top15,d.top5,false,'data-r5')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.top5.length!==5?'disabled':''}>Valider le Top 5</button></div></div>`;
   }else if(ph===2){
@@ -497,11 +500,11 @@ document.addEventListener('click',e=>{
   const p=player(S.cur);
   if(p&&(ds.win||ds.t15||ds.t5||ds.fin)){const k=picks(p);
     if(ds.win&&S.phase===0)k.winner=k.winner===ds.win?null:ds.win;
-    else if(ds.t15&&S.phase===0)toggle(k.top15,ds.t15,15);
+    else if(ds.t15&&S.phase===0)toggle(k.top15,ds.t15,12);
     else if(ds.t5&&S.phase===1)toggle(k.top5,ds.t5,5);
     else if(ds.fin&&S.phase===2)toggle(k.final,ds.fin,5);
     save();renderPick();renderBoard();renderRes();return}
-  if(ds.r15){toggle(draftRes.top15,ds.r15,15);renderRes();return}
+  if(ds.r15){toggle(draftRes.top15,ds.r15,12);renderRes();return}
   if(ds.r5){toggle(draftRes.top5,ds.r5,5);renderRes();return}
   if(ds.rf){toggle(draftRes.final,ds.rf,5);renderRes();return}
   if(t.id==='valid'){
@@ -540,18 +543,18 @@ function applyOfficial(o){
   if(!o||typeof o.phase!=='number')return;
   const ph=Math.max(0,Math.min(3,o.phase|0));if(ph<=S.phase)return;
   const rid=r=>S.cands.find(c=>c.region===r)?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(rid).filter(Boolean).slice(0,n);
-  const res={top15:L(o.top15,15),top5:L(o.top5,5),final:L(o.final,5)};
-  if(ph>=1&&res.top15.length!==15||ph>=2&&res.top5.length!==5||ph>=3&&res.final.length!==5)return;
+  const res={top15:L(o.top15,12),top5:L(o.top5,5),final:L(o.final,5)};
+  if(ph>=1&&res.top15.length!==12||ph>=2&&res.top5.length!==5||ph>=3&&res.final.length!==5)return;
   S.res={top15:ph>=1?res.top15:[],top5:ph>=2?res.top5:[],final:ph>=3?res.final:[]};S.phase=ph;
   S.players.forEach(p=>{const k=picks(p);if(ph>=1)k.top5=k.top5.filter(id=>S.res.top15.includes(id));if(ph>=2)k.final=k.final.filter(id=>S.res.top5.includes(id))});
   resetDraft();save();render();
-  toast(['','Top 15 officiel annoncé : place aux pronos Top 5 !','Top 5 officiel annoncé : à vous le classement final !',`${label(cand(S.res.final[0]))} est Miss France !`][ph]);
+  toast(['','Top 12 officiel annoncé : place aux pronos Top 5 !','Top 5 officiel annoncé : à vous le classement final !',`${label(cand(S.res.final[0]))} est Miss France !`][ph]);
 }
 async function pollOfficial(){
   if(location.protocol==='file:')return;
   try{const r=await fetch('results.json?t='+Date.now(),{cache:'no-store'});if(r.ok)applyOfficial(await r.json())}catch(e){}
 }
-render();onHash();pollOfficial();setInterval(pollOfficial,60000);
+render();onHash();pollOfficial();if(trimmed){save();setTimeout(()=>toast('Cette année c\'est un Top 12 : on a gardé tes 12 premiers choix, vérifie-les !'),400)}setInterval(pollOfficial,60000);
 addEventListener('visibilitychange',()=>{if(!document.hidden)pollOfficial()});
 }
 </script>

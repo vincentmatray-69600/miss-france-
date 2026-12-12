@@ -9,8 +9,8 @@ Un site d'une seule page (`index.html`) pour faire des pronostics Miss France en
 
 ## Déroulé de la soirée
 1. **L'hôte** ajoute les prénoms de la famille (les 31 candidates 2027 sont déjà préremplies, modifiables dans *Réglages*), puis touche **Envoyer l'invitation** → WhatsApp / SMS.
-2. **Chacun** ouvre le lien, touche son prénom, fait ses pronos (sa Miss + son Top 15) et touche **Envoyer mes pronos**. L'hôte touche le lien reçu : les pronos sont enregistrés.
-3. **Top 15 annoncé** : l'hôte coche les 15 dans *Résultats*, valide, puis **Partager le classement**. Ce lien donne le classement et ouvre les pronos Top 5 sur le téléphone de chacun.
+2. **Chacun** ouvre le lien, touche son prénom, fait ses pronos (sa Miss + son Top 12) et touche **Envoyer mes pronos**. L'hôte touche le lien reçu : les pronos sont enregistrés.
+3. **Top 12 annoncé** : l'hôte coche les 12 dans *Résultats*, valide, puis **Partager le classement**. Ce lien donne le classement et ouvre les pronos Top 5 sur le téléphone de chacun.
 4. Même chose pour le **Top 5** (classement final à pronostiquer), puis le **couronnement**.
 5. **Afficher en grand** montre le classement en plein écran (pour la télé ou la tablette).
 
@@ -18,7 +18,7 @@ Un site d'une seule page (`index.html`) pour faire des pronostics Miss France en
 | Prono | Points |
 |---|---|
 | Ta Miss France couronnée (choisie avant l'émission) | 10 (3 si elle est dans le Top 5) |
-| Candidate trouvée dans le Top 15 | 1 |
+| Candidate trouvée dans le Top 12 | 1 |
 | Candidate trouvée dans le Top 5 | 3 |
 | Place exacte au classement final | 4 (10 pour la Miss France) |
 
