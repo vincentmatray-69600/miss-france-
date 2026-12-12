@@ -195,7 +195,7 @@ body.tv .lbr .pos{font-size:clamp(34px,5vw,56px)}
     </div>
     <div class="card">
       <h3>Coller un lien reçu</h3>
-      <p class="mute">Si un lien ne s'ouvre pas tout seul dans ce navigateur, colle-le ici.</p>
+      <p class="mute">Si un lien s'ouvre dans WhatsApp au lieu de Safari, copie-le et colle-le ici. Tu peux coller plusieurs messages d'un coup.</p>
       <textarea id="importCode" placeholder="https://…#p=…"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn gold" id="importBtn" type="button">Importer</button></div>
     </div>
@@ -530,8 +530,13 @@ document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
   else if(ds.creg){const c=cand(ds.creg);if(c)c.region=t.value.trim()||c.region}
   else if(ds.cname){const c=cand(ds.cname);if(c)c.name=t.value.trim()}
   else return;save();renderPlayers();renderPick();renderBoard();renderRes()});
-$('importBtn').addEventListener('click',()=>{const v=$('importCode').value.trim();
-  if(!handleLink(v.includes('#')?v:'#'+v))toast('Ce n\'est pas un lien du jeu');else $('importCode').value=''});
+$('importBtn').addEventListener('click',()=>{
+  const v=$('importCode').value,links=v.match(/#[gp]=[A-Za-z0-9_-]+/g)||[];
+  if(!links.length){toast('Aucun lien du jeu trouvé');return}
+  links.sort((x,y)=>(x[1]==='g'?0:1)-(y[1]==='g'?0:1));
+  const names=[];for(const l of links){if(l[1]==='p'){try{names.push(importPicks(JSON.parse(unb64(l.slice(3)))))}catch(e){}}else handleLink(l)}
+  save();render();$('importCode').value='';
+  toast(names.length?`Pronos importés : ${[...new Set(names)].join(', ')}`:'Partie mise à jour');showTab('classement')});
 
 $('resetRes').addEventListener('click',()=>{S.res={top15:[],top5:[],final:[]};S.phase=0;resetDraft();save();render();toast('Résultats effacés')});
 $('resetAll').addEventListener('click',()=>{
