@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pronos Miss France</title>
-<meta name="claude:search" content="Jeu de pronostics familial pour la soirée Miss France : chaque joueur choisit son Top 15, son Top 5 puis le classement final au fil de l'émission. Les résultats saisis en direct calculent un classement avec points. Page bleu nuit et or avec couronne, façon tableau de score de soirée télé.">
+<meta name="claude:search" content="Jeu de pronostics familial pour la soirée Miss France : chaque joueur choisit son Top 15, son Top 5 puis le classement final au fil de l'émission, depuis son téléphone. Les pronos et le classement s'échangent par lien WhatsApp ou SMS. Page bleu nuit et or avec couronne, façon tableau de score de soirée télé.">
+<meta name="description" content="Faites vos pronos Miss France en famille et suivez le classement en direct.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -15,11 +16,11 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header{background:radial-gradient(120% 140% at 80% 0%,#2a3fae 0%,#10206b 45%,#070e3a 100%);color:#fff;padding:28px 0 0;position:relative;overflow:hidden}
+header{background:radial-gradient(120% 140% at 80% 0%,#2a3fae 0%,#10206b 45%,#070e3a 100%);color:#fff;padding:28px 0 0;overflow:hidden}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
 header h1{font-size:clamp(34px,6vw,52px)}
 header p{color:#c9cff5;margin:8px 0 0;max-width:60ch}
@@ -34,30 +35,33 @@ nav{position:sticky;top:0;z-index:5;background:var(--navy);border-top:1px solid 
 nav .wrap{display:flex;gap:4px;overflow-x:auto}
 nav button{flex:none;background:none;border:0;color:#c9cff5;padding:12px 16px;min-height:48px;border-bottom:3px solid transparent;font-weight:500}
 nav button[aria-selected=true]{color:#fff;border-color:var(--gold)}
-main{padding:24px 0 48px}
-section[hidden]{display:none}
+main{padding:24px 0 110px}
+[hidden]{display:none!important}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
 .card h2{font-size:28px;margin-bottom:6px}
 .card h3{font-size:21px;margin-bottom:8px}
+.card.hi{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 10%,var(--card))}
 .mute{color:var(--mute)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:48px;font-weight:500;font-size:17px;display:inline-flex;align-items:center;gap:8px}
 .chip[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--card))}
 .dot{width:12px;height:12px;border-radius:50%;flex:none}
-.btn{border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--navy);color:#fff}
+.btn{border:0;border-radius:10px;padding:10px 18px;min-height:48px;font-weight:700;background:var(--navy);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
 .btn.gold{background:var(--gold);color:#1b1400}
 .btn.ghost{background:none;border:2px solid var(--line);color:var(--ink)}
 .btn.rose{background:var(--rose)}
+.btn.wa{background:#1f9e55}
+.btn.big{width:100%;font-size:18px;min-height:56px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-input[type=text],textarea,select{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:100%}
-textarea{font:14px/1.4 ui-monospace,monospace;min-height:90px;resize:vertical}
+input[type=text],textarea,select{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:48px;font-size:16px;width:100%}
+textarea{font-size:14px;min-height:80px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
-.cand{position:relative;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px 10px 12px;min-height:60px}
+.cand{position:relative;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:60px}
 .cand small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
 .cand b{font-weight:500;line-height:1.2;display:block}
-.cand[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,var(--bg))}
+.cand[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 22%,var(--bg))}
+.cand[aria-pressed=true] b::before{content:"✓ ";color:var(--gold2);font-weight:700}
 .cand .rk{position:absolute;top:-9px;right:-6px;background:var(--rose);color:#fff;border-radius:999px;font-size:13px;padding:1px 8px;font-weight:700}
-.cand:disabled{cursor:default}
 .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--rose))}
 .counter{font-weight:700;color:var(--gold2)}
@@ -77,12 +81,32 @@ textarea{font:14px/1.4 ui-monospace,monospace;min-height:90px;resize:vertical}
 .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .rules div{background:var(--bg);border-radius:10px;padding:12px}
 .rules b{font-size:24px;color:var(--gold2);font-family:Marcellus,serif}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.sendbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--navy);color:#fff;padding:10px 0 calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+.sendbar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.sendbar span{font-size:15px}
+.sendbar b{color:#f0c64e}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#070e3a;color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
-.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 44px;gap:6px;margin-bottom:6px}
-.x{background:none;border:2px solid var(--line);border-radius:10px;min-height:44px}
+dialog{border:0;border-radius:16px;padding:20px;width:min(480px,92vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,10,40,.6)}
+dialog .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.preview{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;max-height:40vh;overflow:auto;margin:10px 0 0}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 48px;gap:6px;margin-bottom:6px}
+.x{background:none;border:2px solid var(--line);border-radius:10px;min-height:48px}
 details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+label.sw{display:flex;gap:10px;align-items:center;min-height:44px}
+label.sw input{width:22px;height:22px}
 footer{color:var(--mute);font-size:14px;padding:20px 0 40px;border-top:1px solid var(--line)}
+#tvExit{position:fixed;top:12px;right:12px;z-index:7}
+body.tv header,body.tv nav,body.tv footer,body.tv .sendbar,body.tv #classement>.card:not(:first-child),body.tv .boardBtns{display:none!important}
+body.tv main{padding-top:40px}
+body.tv #classement>.card:first-child{border:0;background:none}
+body.tv .card h2{font-size:clamp(36px,6vw,64px);text-align:center}
+body.tv #lbSub{text-align:center;font-size:20px}
+body.tv .lbr{padding:18px 22px}
+body.tv .lbr b{font-size:clamp(22px,3vw,34px)}
+body.tv .lbr .pts{font-size:clamp(34px,5vw,56px)}
+body.tv .lbr .pos{font-size:clamp(34px,5vw,56px)}
 @media(max-width:600px){.hero{grid-template-columns:1fr}.crown{display:none}.step{font-size:12px}.step b{font-size:13px}.slot{grid-template-columns:96px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -93,7 +117,7 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;border-top:1px solid
     <div class="hero">
       <div>
         <h1>Pronos Miss France</h1>
-        <p>Le jeu de la soirée en famille : chacun mise sur ses favorites à chaque étape de l'émission, et le classement se met à jour au fil des annonces.</p>
+        <p>Le jeu de la soirée en famille : chacun mise sur ses favorites depuis son téléphone, et le classement se met à jour au fil des annonces.</p>
       </div>
       <svg class="crown" viewBox="0 0 220 160" aria-hidden="true">
         <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#d9a92b"/><stop offset="1" stop-color="#8a6510"/></linearGradient></defs>
@@ -110,15 +134,20 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;border-top:1px solid
 <nav><div class="wrap" role="tablist">
   <button role="tab" data-tab="pronos" aria-selected="true">Mes pronos</button>
   <button role="tab" data-tab="classement" aria-selected="false">Classement</button>
-  <button role="tab" data-tab="resultats" aria-selected="false">Résultats en direct</button>
-  <button role="tab" data-tab="reglages" aria-selected="false">Joueurs &amp; candidates</button>
+  <button role="tab" data-tab="resultats" aria-selected="false" id="tabRes">Résultats (hôte)</button>
+  <button role="tab" data-tab="reglages" aria-selected="false">Réglages</button>
 </div></nav>
 
 <main class="wrap">
   <section id="pronos">
+    <div class="card hi" id="hostIntro">
+      <h2>Inviter la famille</h2>
+      <p>1. Ajoute le prénom de chaque joueur ci-dessous. 2. Envoie le lien d'invitation sur le groupe WhatsApp de la famille. Chacun l'ouvre, touche son prénom, fait ses pronos et te les renvoie d'un bouton.</p>
+      <button class="btn wa big" type="button" data-share="invite">Envoyer l'invitation</button>
+    </div>
     <div class="card">
-      <h2>Qui joue ?</h2>
-      <p class="mute" id="noPlayers">Ajoute les membres de la famille pour commencer.</p>
+      <h2 id="whoTitle">Qui joue ?</h2>
+      <p class="mute" id="whoHelp"></p>
       <div class="row" id="playerChips"></div>
       <form class="row" id="addPlayer" style="margin-top:12px">
         <input type="text" id="newName" placeholder="Prénom (ex. Mamie, Léa…)" maxlength="20" style="flex:1 1 200px;width:auto" aria-label="Prénom du joueur">
@@ -133,6 +162,10 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;border-top:1px solid
       <h2>Classement de la famille</h2>
       <p class="mute" id="lbSub"></p>
       <div class="lb" id="lb"></div>
+      <div class="row boardBtns" style="margin-top:14px">
+        <button class="btn wa" type="button" data-share="board">Partager le classement</button>
+        <button class="btn ghost" type="button" id="tvBtn">Afficher en grand</button>
+      </div>
     </div>
     <div class="card">
       <h3>Les pronos de chacun</h3>
@@ -151,24 +184,19 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;border-top:1px solid
   </section>
 
   <section id="resultats" hidden>
-    <div class="card">
-      <h2>Résultats en direct</h2>
-      <p class="mute">À remplir par la personne qui tient la télécommande, au fil des annonces. Valider une étape ferme les pronos correspondants et ouvre l'étape suivante.</p>
-    </div>
     <div id="resZone"></div>
   </section>
 
   <section id="reglages" hidden>
     <div class="card">
-      <h2>Partager ses pronos entre téléphones</h2>
-      <p class="mute">Le jeu est enregistré sur cet appareil. Si chacun joue sur son téléphone, il copie son code et l'envoie à l'hôte (SMS, WhatsApp…), qui le colle ici. Pour tout transférer d'un coup, utilise la sauvegarde complète.</p>
-      <div class="row" style="margin:10px 0">
-        <select id="sharePlayer" style="flex:1 1 200px;width:auto" aria-label="Joueur à partager"></select>
-        <button class="btn" id="sharePlayerBtn" type="button">Copier le code du joueur</button>
-        <button class="btn ghost" id="shareAllBtn" type="button">Copier la sauvegarde complète</button>
-      </div>
-      <label for="importCode" class="mute">Coller un code reçu</label>
-      <textarea id="importCode" placeholder="MF1-…"></textarea>
+      <h2>Cet appareil</h2>
+      <label class="sw"><input type="checkbox" id="hostSw"> C'est le téléphone de l'hôte (celui qui saisit les résultats)</label>
+      <p class="mute">Les données de la partie restent dans ce navigateur. Elles voyagent d'un téléphone à l'autre uniquement par les liens que vous vous envoyez.</p>
+    </div>
+    <div class="card">
+      <h3>Coller un lien reçu</h3>
+      <p class="mute">Si un lien ne s'ouvre pas tout seul dans ce navigateur, colle-le ici.</p>
+      <textarea id="importCode" placeholder="https://…#p=…"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn gold" id="importBtn" type="button">Importer</button></div>
     </div>
     <div class="card">
@@ -177,7 +205,7 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;border-top:1px solid
     </div>
     <div class="card">
       <h3>Candidates</h3>
-      <p class="mute">Les 30 régions sont préremplies. Ajoute le prénom de chaque Miss dès qu'il est connu (tu peux aussi ajouter ou retirer une région).</p>
+      <p class="mute">Les 30 régions sont préremplies. Ajoute le prénom de chaque Miss dès qu'il est connu, avant d'envoyer l'invitation.</p>
       <div id="candEdit"></div>
       <div class="row" style="margin-top:8px"><button class="btn ghost" id="addCand" type="button">Ajouter une candidate</button></div>
     </div>
@@ -191,7 +219,22 @@ footer{color:var(--mute);font-size:14px;padding:20px 0 40px;border-top:1px solid
     </div>
   </section>
 </main>
-<footer><div class="wrap">Pronos enregistrés sur cet appareil · aucun compte nécessaire.</div></footer>
+<footer><div class="wrap">Aucun compte, aucune appli : tout passe par des liens.</div></footer>
+
+<div class="sendbar" id="sendbar" hidden><div class="wrap"><span id="sendInfo"></span><button class="btn gold" type="button" data-share="picks">Envoyer mes pronos</button></div></div>
+<button class="btn" id="tvExit" type="button" hidden>Quitter le grand écran</button>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle">Partager</h3>
+  <div class="preview" id="dlgText"></div>
+  <div class="grid2">
+    <a class="btn wa" id="dlgWa" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn" id="dlgSms">SMS</a>
+    <button class="btn ghost" id="dlgCopy" type="button">Copier</button>
+    <button class="btn ghost" id="dlgNative" type="button">Autre appli…</button>
+  </div>
+  <div class="row" style="margin-top:12px;justify-content:flex-end"><button class="btn ghost" id="dlgClose" type="button">Fermer</button></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -200,6 +243,7 @@ const KEY='mf-pronos-v1';
 const REGIONS=['Alsace','Aquitaine','Auvergne','Bourgogne','Bretagne','Centre-Val de Loire','Champagne-Ardenne','Corse','Côte d\'Azur','Franche-Comté','Guadeloupe','Guyane','Île-de-France','Languedoc','Limousin','Lorraine','Martinique','Mayotte','Midi-Pyrénées','Nord-Pas-de-Calais','Normandie','Nouvelle-Calédonie','Pays de la Loire','Picardie','Poitou-Charentes','Provence','Réunion','Rhône-Alpes','Roussillon','Tahiti'];
 const COLORS=['#e0336f','#2f7bf6','#d9a92b','#19a974','#8e44ad','#ff7a1a','#00a3b4','#c0392b','#6d7a00','#5b4bd6'];
 const RANKS=['Miss France','1re dauphine','2e dauphine','3e dauphine','4e dauphine'];
+const FIELDS=['winner','top15','top5','final'];
 const STAGES=[
   {t:'Avant l\'émission',d:'Top 15 + ta Miss'},
   {t:'Top 15 annoncé',d:'Pronos Top 5'},
@@ -207,11 +251,13 @@ const STAGES=[
   {t:'Couronnement',d:'Verdict'}];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({cands:REGIONS.map(r=>({id:uid(),region:r,name:''})),players:[],res:{top15:[],top5:[],final:[]},phase:0,cur:null});
+const fresh=()=>({cands:REGIONS.map(r=>({id:uid(),region:r,name:''})),players:[],res:{top15:[],top5:[],final:[]},phase:0,cur:null,host:true});
+const blank=()=>({winner:null,top15:[],top5:[],final:[]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.cands))S=fresh();
-let draftRes={top15:[...S.res.top15],top5:[...S.res.top5],final:[...S.res.final]};
+if(S.host===undefined)S.host=true;
+let draftRes;const resetDraft=()=>{draftRes={top15:[...S.res.top15],top5:[...S.res.top5],final:[...S.res.final]}};resetDraft();
 let revealAll=false,confirmAll=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
@@ -219,8 +265,10 @@ const cand=id=>S.cands.find(c=>c.id===id);
 const label=c=>c?(c.name?c.name:'Miss '+c.region):'?';
 const sub=c=>c?(c.name?'Miss '+c.region:''):'';
 const player=id=>S.players.find(p=>p.id===id);
-const picks=p=>(p.picks||={winner:null,top15:[],top5:[],final:[]});
-function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+const byName=n=>S.players.find(p=>p.name.toLowerCase()===String(n).toLowerCase());
+const picks=p=>(p.picks||=blank());
+const filled=v=>Array.isArray(v)?v.length>0:!!v;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
 
 /* ---------- points ---------- */
 function score(p){
@@ -234,54 +282,152 @@ function score(p){
   }
   o.total=o.winner+o.top15+o.top5+o.final;return o;
 }
+function ranked(){
+  const rows=S.players.map(p=>({p,s:score(p)})).sort((a,b)=>b.s.total-a.s.total);
+  let pos=0,last=null;rows.forEach((r,i)=>{if(r.s.total!==last){pos=i+1;last=r.s.total}r.pos=pos});return rows;
+}
 
+/* ---------- liens ---------- */
+const b64=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+const base=()=>location.href.split('#')[0];
+function packGame(){
+  const ix=id=>S.cands.findIndex(c=>c.id===id),L=a=>a.map(ix).filter(i=>i>=0);
+  return {v:1,c:S.cands.map(c=>[c.region,c.name]),ph:S.phase,r:[L(S.res.top15),L(S.res.top5),L(S.res.final)],
+    p:S.players.map(p=>{const k=picks(p);return [p.name,p.color,k.winner?ix(k.winner):-1,L(k.top15),L(k.top5),L(k.final)]})};
+}
+function unpackGame(G){
+  if(!G||!Array.isArray(G.c)||!Array.isArray(G.p)||!Array.isArray(G.r))throw 0;
+  const cands=G.c.slice(0,60).map(x=>({id:uid(),region:String(x[0]).slice(0,40),name:String(x[1]||'').slice(0,60)}));
+  const id=i=>cands[i]?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(id).filter(Boolean).slice(0,n);
+  return {cands,phase:Math.max(0,Math.min(3,G.ph|0)),res:{top15:L(G.r[0],15),top5:L(G.r[1],5),final:L(G.r[2],5)},
+    players:G.p.slice(0,40).map(x=>({id:uid(),name:String(x[0]).slice(0,20),color:/^#[0-9a-f]{6}$/i.test(x[1])?x[1]:'#888888',
+      picks:{winner:id(x[2])||null,top15:L(x[3],15),top5:L(x[4],5),final:L(x[5],5)}})),cur:null,host:false};
+}
+function mergeGame(N){
+  const fresh0=!S.players.length&&S.phase===0;
+  const meName=(player(S.cur)?.name||'').toLowerCase();
+  if(!fresh0){
+    const reg=id=>cand(id)?.region,nid=r=>N.cands.find(c=>c.region===r)?.id,remap=a=>a.map(reg).map(nid).filter(Boolean);
+    if(S.phase>N.phase){N.phase=S.phase;N.res={top15:remap(S.res.top15),top5:remap(S.res.top5),final:remap(S.res.final)}}
+    for(const lp of S.players){
+      const k=picks(lp),loc={winner:k.winner?nid(reg(k.winner))||null:null,top15:remap(k.top15),top5:remap(k.top5),final:remap(k.final)};
+      const np=N.players.find(p=>p.name.toLowerCase()===lp.name.toLowerCase());
+      if(!np){N.players.push({id:uid(),name:lp.name,color:lp.color,picks:loc});continue}
+      const mine=lp.name.toLowerCase()===meName;
+      for(const f of FIELDS)if(mine?filled(loc[f]):!filled(np.picks[f]))np.picks[f]=loc[f];
+    }
+    N.host=S.host;
+  }
+  const me=N.players.find(p=>p.name.toLowerCase()===meName);N.cur=me?me.id:null;
+  S=N;resetDraft();
+}
+function packPicks(p){const k=picks(p),reg=id=>cand(id)?.region;return {n:p.name,w:reg(k.winner)||'',a:k.top15.map(reg),b:k.top5.map(reg),c:k.final.map(reg)}}
+function importPicks(o){
+  if(!o||!o.n)throw 0;
+  const rid=r=>S.cands.find(c=>c.region===r)?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(rid).filter(Boolean).slice(0,n);
+  let p=byName(o.n);
+  if(!p){p={id:uid(),name:String(o.n).slice(0,20),color:COLORS[S.players.length%COLORS.length],picks:blank()};S.players.push(p)}
+  const k=picks(p),inc={winner:rid(o.w)||null,top15:L(o.a,15),top5:L(o.b,5),final:L(o.c,5)};
+  if(S.phase>=1)inc.top5=inc.top5.filter(id=>S.res.top15.includes(id));
+  if(S.phase>=2)inc.final=inc.final.filter(id=>S.res.top5.includes(id));
+  const open=[S.phase===0,S.phase===0,S.phase===1,S.phase===2];
+  FIELDS.forEach((f,i)=>{if(filled(inc[f])&&(open[i]||!filled(k[f])))k[f]=inc[f]});
+  return p.name;
+}
+function handleLink(h){
+  h=String(h||'');const m=h.match(/#([gp])=([A-Za-z0-9_-]+)/);if(!m)return false;
+  try{const o=JSON.parse(unb64(m[2]));
+    if(m[1]==='g'){mergeGame(unpackGame(o));toast(S.cur?'Partie mise à jour':'Bienvenue ! Touche ton prénom pour jouer');showTab(S.cur||!S.players.length?'pronos':S.phase>0?'classement':'pronos')}
+    else{const n=importPicks(o);toast(`Pronos de ${n} bien reçus`);showTab('classement')}
+    save();render();
+  }catch(e){toast('Lien illisible ou incomplet')}
+  return true;
+}
+
+/* ---------- partage ---------- */
+const MEDALS=['🥇','🥈','🥉'];
+function shareData(kind){
+  const url=base();
+  if(kind==='invite')return {title:'Inviter la famille',text:`👑 Ce soir, pronos Miss France en famille !\nOuvre ce lien, touche ton prénom et fais tes pronos :`,url:url+'#g='+b64(JSON.stringify(packGame()))};
+  if(kind==='picks'){const p=player(S.cur);if(!p)return null;const k=picks(p);
+    const what=['Ma Miss France et mon Top 15','Mon Top 5','Mon classement final','Mes pronos'][S.phase];
+    let sum=S.phase===0?`Ma Miss : ${k.winner?label(cand(k.winner)):'—'} · Top 15 : ${k.top15.length}/15`:S.phase===1?`Top 5 : ${k.top5.map(id=>label(cand(id))).join(', ')||'—'}`:S.phase===2?k.final.map((id,i)=>`${i+1}. ${label(cand(id))}`).join('\n'):'';
+    return {title:'Envoyer mes pronos à l\'hôte',text:`💌 ${what} (${p.name})\n${sum}\nL'hôte touche ce lien pour les enregistrer :`,url:url+'#p='+b64(JSON.stringify(packPicks(p)))}}
+  const rows=ranked(),ph=S.phase;
+  const head=['👑 Pronos Miss France : les joueurs','👑 Classement après le Top 15','👑 Classement après le Top 5','👑 Classement final des pronos'][ph];
+  const lines=rows.map(r=>`${MEDALS[r.pos-1]||r.pos+'.'} ${r.p.name} : ${r.s.total} pt${r.s.total>1?'s':''}`).join('\n')||'—';
+  const next=['Pas encore fait tes pronos ? Ouvre le lien :','À vous : faites vos pronos Top 5 avec le lien 👇','À vous : votre classement final avec le lien 👇',`✨ ${label(cand(S.res.final[0]))} est Miss France ! Le détail :`][ph];
+  return {title:'Partager le classement',text:`${head}\n${lines}\n\n${next}`,url:url+'#g='+b64(JSON.stringify(packGame()))};
+}
+let cur;
+function openShare(kind){
+  cur=shareData(kind);if(!cur){toast('Choisis d\'abord ton prénom');return}
+  const full=cur.text+'\n'+cur.url;
+  $('dlgTitle').textContent=cur.title;$('dlgText').textContent=cur.text+'\n🔗 lien inclus';
+  $('dlgWa').href='https://wa.me/?text='+encodeURIComponent(full);
+  $('dlgSms').href='sms:?&body='+encodeURIComponent(full);
+  $('dlgNative').hidden=!navigator.share;
+  try{$('dlg').showModal()}catch(e){$('dlg').setAttribute('open','')}
+}
+$('dlgClose').addEventListener('click',()=>$('dlg').close());
+$('dlgCopy').addEventListener('click',async()=>{
+  const full=cur.text+'\n'+cur.url;
+  try{await navigator.clipboard.writeText(full);toast('Copié ! Colle-le dans ton message')}
+  catch(e){const t=document.createElement('textarea');t.value=full;document.body.append(t);t.select();try{document.execCommand('copy');toast('Copié !')}catch(x){toast('Copie impossible')}t.remove()}});
+$('dlgNative').addEventListener('click',async()=>{try{await navigator.share({text:cur.text,url:cur.url})}catch(e){}});
+
+/* ---------- affichage ---------- */
 function renderSteps(){
   $('steps').innerHTML=STAGES.map((s,i)=>`<div class="step ${i<S.phase?'done':i===S.phase?'now':''}"><b>${s.t}</b>${s.d}</div>`).join('');
 }
-
-/* ---------- sélecteur de candidates ---------- */
 function picker(pool,sel,ordered,attr){
   return `<div class="grid">${pool.map(id=>{const c=cand(id),i=sel.indexOf(id),on=i>=0;
     return `<button type="button" class="cand" ${attr}="${esc(id)}" aria-pressed="${on}">${ordered&&on?`<span class="rk">${i+1}</span>`:''}<b>${esc(label(c))}</b><small>${esc(sub(c))}</small></button>`}).join('')}</div>`;
 }
-function toggle(arr,id,max){const i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else if(arr.length<max)arr.push(id);else toast(`Maximum ${max} : retire d'abord une candidate`)}
+function toggle(arr,id,max){const i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else if(arr.length<max)arr.push(id);else toast(`Déjà ${max} : retire d'abord une candidate`)}
 const allIds=()=>S.cands.map(c=>c.id);
 const finalSlots=arr=>`<div class="final">${RANKS.map((r,i)=>`<div class="slot ${arr[i]?'on':''}"><span>${r}</span><b>${arr[i]?esc(label(cand(arr[i]))):'—'}</b></div>`).join('')}</div>`;
 const tagList=(ids,ref)=>ids.length?ids.map(id=>`<span class="tag ${ref&&ref.includes(id)?'hit':''}">${esc(label(cand(id)))}</span>`).join(''):'<span class="mute">—</span>';
 const finalTags=(ids,ph)=>ids.length?ids.map((id,i)=>`<span class="tag ${ph>=3&&S.res.final[i]===id?'hit':''}">${i+1}. ${esc(label(cand(id)))}</span>`).join(''):'<span class="mute">—</span>';
 
-/* ---------- onglet pronos ---------- */
 function renderPlayers(){
-  $('noPlayers').hidden=S.players.length>0;
+  const me=player(S.cur);
+  $('hostIntro').hidden=!S.host||S.phase>0;
+  $('whoTitle').textContent=S.host?'Qui joue ?':me?`Tu joues : ${me.name}`:'C\'est qui ?';
+  $('whoHelp').textContent=!S.players.length?'Ajoute les membres de la famille pour commencer.':S.host?'Touche un prénom pour faire ses pronos sur ce téléphone.':me?'Pas toi ? Touche ton prénom.':'Touche ton prénom (ou ajoute-le s\'il manque).';
   $('playerChips').innerHTML=S.players.map(p=>`<button type="button" class="chip" data-player="${esc(p.id)}" aria-pressed="${p.id===S.cur}"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button>`).join('');
+  $('tabRes').hidden=!S.host;$('hostSw').checked=S.host;
 }
 function renderPick(){
   const z=$('pickZone'),p=player(S.cur);
-  if(!p){z.innerHTML=S.players.length?'<div class="card"><p class="mute">Choisis ton prénom ci-dessus pour faire tes pronos.</p></div>':'';return}
+  if(!p){z.innerHTML='';renderSend();return}
   const k=picks(p),ph=S.phase;let h='';
   if(ph===0){
-    h+=`<div class="card"><h2>Ta Miss France</h2><p class="mute">Avant l'émission : qui sera couronnée ? (10 pts si tu as raison)</p>${picker(allIds(),k.winner?[k.winner]:[],false,'data-win')}</div>`;
-    h+=`<div class="card"><h2>Ton Top 15</h2><p>Choisis les 15 candidates qui passeront la première sélection. <span class="counter">${k.top15.length}/15</span></p><div class="bar"><i style="width:${k.top15.length/15*100}%"></i></div>${picker(allIds(),k.top15,false,'data-t15')}</div>`;
+    h+=`<div class="card"><h2>1. Ta Miss France</h2><p class="mute">Qui sera couronnée ? Touche une candidate (10 pts si tu as raison).</p>${picker(allIds(),k.winner?[k.winner]:[],false,'data-win')}</div>`;
+    h+=`<div class="card"><h2>2. Ton Top 15</h2><p>Touche les 15 candidates qui passeront la première sélection. <span class="counter">${k.top15.length}/15</span></p><div class="bar"><i style="width:${k.top15.length/15*100}%"></i></div>${picker(allIds(),k.top15,false,'data-t15')}</div>`;
   }else if(ph===1){
     h+=`<div class="card"><h2>Ton Top 5</h2><p>Le Top 15 est tombé ! Parmi elles, lesquelles iront en finale ? <span class="counter">${k.top5.length}/5</span></p><div class="bar"><i style="width:${k.top5.length/5*100}%"></i></div>${picker(S.res.top15,k.top5,false,'data-t5')}</div>`;
   }else if(ph===2){
     h+=`<div class="card"><h2>Ton classement final</h2><p>Touche les finalistes dans l'ordre : d'abord ta Miss France, puis la 1re dauphine, etc. Touche à nouveau pour retirer.</p>${finalSlots(k.final)}${picker(S.res.top5,k.final,true,'data-fin')}</div>`;
   }else{
-    h+=`<div class="card"><h2>C'est fini, ${esc(p.name)} !</h2><p>Tu termines avec <span class="counter">${score(p).total} points</span>. Va voir le classement.</p></div>`;
+    const r=ranked().find(x=>x.p.id===p.id);
+    h+=`<div class="card hi"><h2>C'est fini, ${esc(p.name)} !</h2><p>Tu termines ${r.pos===1?'<b>premier ou première</b>':r.pos+'e'} avec <span class="counter">${r.s.total} points</span>.</p></div>`;
   }
   const r=S.res;
   h+=`<div class="card"><h3>Récap de tes pronos</h3><p><b>Ta Miss :</b> ${tagList(k.winner?[k.winner]:[],ph>=3?[r.final[0]]:null)}</p><p><b>Top 15 :</b> ${tagList(k.top15,ph>=1?r.top15:null)}</p>${ph>=1?`<p><b>Top 5 :</b> ${tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}${ph>=2?`<p><b>Classement :</b> ${finalTags(k.final,ph)}</p>`:''}</div>`;
-  z.innerHTML=h;
+  z.innerHTML=h;renderSend();
 }
-
-/* ---------- onglet classement ---------- */
+function renderSend(){
+  const p=player(S.cur),bar=$('sendbar');
+  bar.hidden=S.host||!p||S.phase>=3;if(bar.hidden)return;
+  const k=picks(p);
+  $('sendInfo').innerHTML=S.phase===0?`Miss <b>${k.winner?'✓':'—'}</b> · Top 15 <b>${k.top15.length}/15</b>`:S.phase===1?`Top 5 <b>${k.top5.length}/5</b>`:`Classement <b>${k.final.length}/5</b>`;
+}
 function renderBoard(){
-  const rows=S.players.map(p=>({p,s:score(p)})).sort((a,b)=>b.s.total-a.s.total);
-  const max=Math.max(1,...rows.map(r=>r.s.total));
+  const rows=ranked(),max=Math.max(1,...rows.map(r=>r.s.total));
   $('lbSub').textContent=S.phase===0?'Les points tombent dès que le Top 15 est annoncé.':S.phase===3?'Classement définitif.':'Classement provisoire, il reste des points à gagner.';
-  let pos=0,last=null;
-  $('lb').innerHTML=rows.length?rows.map((r,i)=>{if(r.s.total!==last){pos=i+1;last=r.s.total}
-    return `<div class="lbr ${pos===1&&r.s.total>0?'first':''}"><div class="pos">${pos}</div><div><b style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${esc(r.p.color)}"></span>${esc(r.p.name)}</b><div class="bar"><i style="width:${r.s.total/max*100}%"></i></div><div class="det">Miss ${r.s.winner} · Top 15 ${r.s.top15} · Top 5 ${r.s.top5} · Final ${r.s.final}</div></div><div class="pts">${r.s.total}<small> pts</small></div></div>`}).join(''):'<p class="mute">Aucun joueur pour l\'instant.</p>';
+  $('lb').innerHTML=rows.length?rows.map(r=>`<div class="lbr ${r.pos===1&&r.s.total>0?'first':''}"><div class="pos">${r.pos}</div><div><b style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${esc(r.p.color)}"></span>${esc(r.p.name)}</b><div class="bar"><i style="width:${r.s.total/max*100}%"></i></div><div class="det">Miss ${r.s.winner} · Top 15 ${r.s.top15} · Top 5 ${r.s.top5} · Final ${r.s.final}</div></div><div class="pts">${r.s.total}<small> pts</small></div></div>`).join(''):'<p class="mute">Aucun joueur pour l\'instant.</p>';
   $('reveal').textContent=revealAll?'Masquer l\'étape en cours':'Tout révéler';
   const ph=S.phase,r=S.res,hid=n=>`<span class="mute">${n} choisie(s), caché</span>`;
   $('allPicks').innerHTML=S.players.map(p=>{const k=picks(p),h0=ph===0&&!revealAll,h1=ph===1&&!revealAll,h2=ph===2&&!revealAll;
@@ -291,49 +437,58 @@ function renderBoard(){
     ${ph>=1?`<p><b>Top 5 :</b> ${h1?hid(k.top5.length):tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}
     ${ph>=2?`<p><b>Classement :</b> ${h2?hid(k.final.length):finalTags(k.final,ph)}</p>`:''}</details>`}).join('')||'<p class="mute">—</p>';
 }
-
-/* ---------- onglet résultats ---------- */
+function waiting(field,n){
+  const miss=S.players.filter(p=>picks(p)[field].length<n).map(p=>p.name);
+  return miss.length?`<p class="mute">Pronos pas encore reçus : ${esc(miss.join(', '))}</p>`:'<p class="mute">Tout le monde a envoyé ses pronos.</p>';
+}
 function renderRes(){
   const ph=S.phase,d=draftRes;let h='';
+  if(ph>0){
+    const msg=['','Envoie le classement : le lien ouvre aussi les pronos Top 5 pour tout le monde.','Envoie le classement : le lien ouvre aussi le classement final pour tout le monde.','Envoie le classement final à la famille !'][ph];
+    h+=`<div class="card hi"><h2>Étape validée</h2><p>${msg}</p><button class="btn wa big" type="button" data-share="board">Partager le classement</button></div>`;
+  }
   if(ph===0){
-    h+=`<div class="card"><h2>Le Top 15</h2><p>Coche les 15 candidates annoncées. <span class="counter">${d.top15.length}/15</span></p>${picker(allIds(),d.top15,false,'data-r15')}<div class="row" style="margin-top:14px"><button class="btn gold" id="valid" type="button" ${d.top15.length!==15?'disabled':''}>Valider le Top 15 et fermer ces pronos</button></div></div>`;
+    h+=`<div class="card"><h2>Le Top 15</h2>${waiting('top15',15)}<p>Quand il est annoncé, coche les 15 candidates. <span class="counter">${d.top15.length}/15</span></p>${picker(allIds(),d.top15,false,'data-r15')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.top15.length!==15?'disabled':''}>Valider le Top 15</button></div></div>`;
   }else if(ph===1){
-    h+=`<div class="card"><h2>Le Top 5</h2><p>Coche les 5 finalistes. <span class="counter">${d.top5.length}/5</span></p>${picker(S.res.top15,d.top5,false,'data-r5')}<div class="row" style="margin-top:14px"><button class="btn gold" id="valid" type="button" ${d.top5.length!==5?'disabled':''}>Valider le Top 5 et fermer ces pronos</button></div></div>`;
+    h+=`<div class="card"><h2>Le Top 5</h2>${waiting('top5',5)}<p>Coche les 5 finalistes. <span class="counter">${d.top5.length}/5</span></p>${picker(S.res.top15,d.top5,false,'data-r5')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.top5.length!==5?'disabled':''}>Valider le Top 5</button></div></div>`;
   }else if(ph===2){
-    h+=`<div class="card"><h2>Le couronnement</h2><p>Touche les finalistes dans l'ordre du classement, en commençant par la Miss France. À la télé, la 4e dauphine est annoncée en premier : remplis quand tout est connu.</p>${finalSlots(d.final)}${picker(S.res.top5,d.final,true,'data-rf')}<div class="row" style="margin-top:14px"><button class="btn gold" id="valid" type="button" ${d.final.length!==5?'disabled':''}>Couronner et afficher le classement</button></div></div>`;
+    h+=`<div class="card"><h2>Le couronnement</h2>${waiting('final',5)}<p>Touche les finalistes dans l'ordre du classement, en commençant par la Miss France. À la télé, la 4e dauphine est annoncée en premier : remplis quand tout est connu.</p>${finalSlots(d.final)}${picker(S.res.top5,d.final,true,'data-rf')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.final.length!==5?'disabled':''}>Couronner la Miss France</button></div></div>`;
   }else{
     h+=`<div class="card"><h2>${esc(label(cand(S.res.final[0])))} est Miss France !</h2>${finalSlots(S.res.final)}</div>`;
   }
   if(ph>0)h+=`<div class="card"><div class="row"><button class="btn ghost" id="back" type="button">Revenir à l'étape précédente</button><span class="mute">En cas d'erreur de saisie : les pronos de l'étape se rouvrent.</span></div></div>`;
   $('resZone').innerHTML=h;
 }
-
-/* ---------- onglet réglages ---------- */
 function renderSettings(){
-  $('sharePlayer').innerHTML=S.players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
-  $('sharePlayerBtn').disabled=!S.players.length;
   $('playerEdit').innerHTML=S.players.length?S.players.map(p=>`<div class="edit"><input type="text" value="${esc(p.name)}" data-pname="${esc(p.id)}" maxlength="20" aria-label="Prénom"><span class="row"><span class="dot" style="background:${esc(p.color)};width:20px;height:20px"></span><span class="mute">${score(p).total} pts</span></span><button class="x" type="button" data-pdel="${esc(p.id)}" aria-label="Retirer ${esc(p.name)}">✕</button></div>`).join(''):'<p class="mute">Aucun joueur.</p>';
   $('candEdit').innerHTML=S.cands.map(c=>`<div class="edit"><input type="text" value="${esc(c.region)}" data-creg="${esc(c.id)}" aria-label="Région"><input type="text" value="${esc(c.name)}" data-cname="${esc(c.id)}" placeholder="Prénom Nom" aria-label="Nom de Miss ${esc(c.region)}"><button class="x" type="button" data-cdel="${esc(c.id)}" aria-label="Retirer ${esc(c.region)}">✕</button></div>`).join('');
 }
-
 function render(){renderSteps();renderPlayers();renderPick();renderBoard();renderRes();renderSettings()}
 
-/* ---------- événements ---------- */
-function showTab(name){const b=document.querySelector(`[data-tab="${name}"]`);if(!b)return;
+/* ---------- navigation ---------- */
+function showTab(name){
+  if(name==='resultats'&&!S.host)name='pronos';
+  const b=document.querySelector(`[data-tab="${name}"]`);if(!b)return;
   document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
-  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==name)}
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==name);
+}
 document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
-  showTab(b.dataset.tab);try{history.replaceState(null,'','#'+b.dataset.tab)}catch(err){}});
-showTab(location.hash.slice(1)||'pronos');
-addEventListener('hashchange',()=>showTab(location.hash.slice(1)||'pronos'));
+  showTab(b.dataset.tab);try{history.replaceState(null,'','#'+b.dataset.tab)}catch(err){}scrollTo(0,0)});
+function onHash(){
+  if(handleLink(location.hash)){try{history.replaceState(null,'',base())}catch(e){}return}
+  showTab(location.hash.slice(1)||'pronos');
+}
+addEventListener('hashchange',onHash);
 
+/* ---------- actions ---------- */
 $('addPlayer').addEventListener('submit',e=>{e.preventDefault();const n=$('newName').value.trim();if(!n)return;
-  if(S.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){toast('Ce prénom existe déjà');return}
-  const p={id:uid(),name:n,color:COLORS[S.players.length%COLORS.length],picks:{winner:null,top15:[],top5:[],final:[]}};
-  S.players.push(p);S.cur=p.id;$('newName').value='';save();render()});
+  if(byName(n)){toast('Ce prénom existe déjà');return}
+  const p={id:uid(),name:n,color:COLORS[S.players.length%COLORS.length],picks:blank()};
+  S.players.push(p);if(!S.host||!S.cur)S.cur=p.id;$('newName').value='';save();render()});
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+  if(ds.share){openShare(ds.share);return}
   if(ds.player){S.cur=ds.player;save();renderPlayers();renderPick();return}
   const p=player(S.cur);
   if(p&&(ds.win||ds.t15||ds.t5||ds.fin)){const k=picks(p);
@@ -341,7 +496,7 @@ document.addEventListener('click',e=>{
     else if(ds.t15&&S.phase===0)toggle(k.top15,ds.t15,15);
     else if(ds.t5&&S.phase===1)toggle(k.top5,ds.t5,5);
     else if(ds.fin&&S.phase===2)toggle(k.final,ds.fin,5);
-    save();renderPick();renderBoard();return}
+    save();renderPick();renderBoard();renderRes();return}
   if(ds.r15){toggle(draftRes.top15,ds.r15,15);renderRes();return}
   if(ds.r5){toggle(draftRes.top5,ds.r5,5);renderRes();return}
   if(ds.rf){toggle(draftRes.final,ds.rf,5);renderRes();return}
@@ -349,11 +504,13 @@ document.addEventListener('click',e=>{
     const k=['top15','top5','final'][S.phase];S.res[k]=[...draftRes[k]];S.phase++;
     if(S.phase===1)S.players.forEach(p=>{const k=picks(p);k.top5=k.top5.filter(id=>S.res.top15.includes(id))});
     if(S.phase===2)S.players.forEach(p=>{const k=picks(p);k.final=k.final.filter(id=>S.res.top5.includes(id))});
-    save();render();toast(S.phase===3?'Et voici la nouvelle Miss France !':'Étape validée, place aux pronos suivants');return}
+    save();render();scrollTo(0,0);toast(S.phase===3?'Et voici la nouvelle Miss France !':'Étape validée');return}
   if(t.id==='back'){S.phase--;const k=['top15','top5','final'][S.phase];draftRes[k]=[...S.res[k]];S.res[k]=[];
     if(S.phase<2){S.res.final=[];draftRes.final=[]}if(S.phase<1){S.res.top5=[];draftRes.top5=[]}
     save();render();return}
   if(t.id==='reveal'){revealAll=!revealAll;renderBoard();return}
+  if(t.id==='tvBtn'){document.body.classList.add('tv');$('tvExit').hidden=false;try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch(err){}return}
+  if(t.id==='tvExit'){document.body.classList.remove('tv');t.hidden=true;try{document.fullscreenElement&&document.exitFullscreen()}catch(err){}return}
   if(ds.pdel){S.players=S.players.filter(p=>p.id!==ds.pdel);if(S.cur===ds.pdel)S.cur=null;save();render();return}
   if(ds.cdel){if(S.phase>0){toast('Impossible pendant l\'émission');return}S.cands=S.cands.filter(c=>c.id!==ds.cdel);
     S.players.forEach(p=>{const k=picks(p);k.top15=k.top15.filter(i=>i!==ds.cdel);if(k.winner===ds.cdel)k.winner=null});
@@ -361,38 +518,20 @@ document.addEventListener('click',e=>{
   if(t.id==='addCand'){if(S.phase>0){toast('Impossible pendant l\'émission');return}S.cands.push({id:uid(),region:'Nouvelle région',name:''});save();render();return}
 });
 document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
-  if(ds.pname){const p=player(ds.pname),v=t.value.trim();if(p&&v)p.name=v;else t.value=p?p.name:''}
+  if(t.id==='hostSw'){S.host=t.checked;save();render();return}
+  if(ds.pname){const p=player(ds.pname),v=t.value.trim();if(p&&v&&!byName(v))p.name=v;else t.value=p?p.name:''}
   else if(ds.creg){const c=cand(ds.creg);if(c)c.region=t.value.trim()||c.region}
   else if(ds.cname){const c=cand(ds.cname);if(c)c.name=t.value.trim()}
   else return;save();renderPlayers();renderPick();renderBoard();renderRes()});
+$('importBtn').addEventListener('click',()=>{const v=$('importCode').value.trim();
+  if(!handleLink(v.includes('#')?v:'#'+v))toast('Ce n\'est pas un lien du jeu');else $('importCode').value=''});
 
-/* ---------- partage par code ---------- */
-const enc=o=>'MF1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^MF1-/,'')))));
-async function copy(txt,msg){
-  try{await navigator.clipboard.writeText(txt);toast(msg)}
-  catch(e){$('importCode').value=txt;$('importCode').select();toast('Code affiché ci-dessous : copie-le à la main')}
-}
-$('sharePlayerBtn').addEventListener('click',()=>{const p=player($('sharePlayer').value);if(!p)return;
-  const k=picks(p),reg=id=>cand(id)?.region;
-  copy(enc({t:'p',n:p.name,w:reg(k.winner),a:k.top15.map(reg),b:k.top5.map(reg),c:k.final.map(reg)}),`Code de ${p.name} copié`)});
-$('shareAllBtn').addEventListener('click',()=>copy(enc({t:'all',s:S}),'Sauvegarde complète copiée'));
-$('importBtn').addEventListener('click',()=>{
-  let o;try{o=dec($('importCode').value)}catch(e){toast('Code illisible');return}
-  if(o&&o.t==='all'&&o.s&&Array.isArray(o.s.cands)&&Array.isArray(o.s.players)&&o.s.res){S=o.s;draftRes={top15:[...S.res.top15],top5:[...S.res.top5],final:[...S.res.final]};save();render();$('importCode').value='';toast('Partie importée');return}
-  if(!o||o.t!=='p'||!o.n){toast('Code inconnu');return}
-  const byReg=r=>S.cands.find(c=>c.region===r)?.id,ids=a=>(Array.isArray(a)?a:[]).map(byReg).filter(Boolean);
-  let p=S.players.find(x=>x.name.toLowerCase()===String(o.n).toLowerCase());
-  if(!p){p={id:uid(),name:String(o.n).slice(0,20),color:COLORS[S.players.length%COLORS.length]};S.players.push(p)}
-  p.picks={winner:byReg(o.w)||null,top15:ids(o.a).slice(0,15),top5:ids(o.b).slice(0,5),final:ids(o.c).slice(0,5)};
-  save();render();$('importCode').value='';toast(`Pronos de ${p.name} importés`)});
-
-$('resetRes').addEventListener('click',()=>{S.res={top15:[],top5:[],final:[]};S.phase=0;draftRes={top15:[],top5:[],final:[]};save();render();toast('Résultats effacés')});
+$('resetRes').addEventListener('click',()=>{S.res={top15:[],top5:[],final:[]};S.phase=0;resetDraft();save();render();toast('Résultats effacés')});
 $('resetAll').addEventListener('click',()=>{
   if(Date.now()-confirmAll>4000){confirmAll=Date.now();$('confirmMsg').textContent='Appuie encore une fois pour tout effacer (joueurs, pronos, résultats).';return}
-  S=fresh();draftRes={top15:[],top5:[],final:[]};save();render();$('confirmMsg').textContent='';toast('Nouvelle partie')});
+  S=fresh();resetDraft();save();render();$('confirmMsg').textContent='';toast('Nouvelle partie')});
 
-render();
+render();onHash();
 }
 </script>
 </body>
