@@ -147,7 +147,7 @@ body.tv .lbr .pos{font-size:clamp(34px,5vw,56px)}
     </div>
     <div class="card">
       <h2 id="whoTitle">Qui joue ?</h2>
-      <p class="mute" id="whoHelp"></p>
+      <p class="mute" id="whoHelp"></p><p id="syncInfo" class="mute" style="font-size:14px"></p>
       <div class="row" id="playerChips"></div>
       <form class="row" id="addPlayer" style="margin-top:12px">
         <input type="text" id="newName" placeholder="Prénom (ex. Mamie, Léa…)" maxlength="20" style="flex:1 1 200px;width:auto" aria-label="Prénom du joueur">
@@ -221,7 +221,7 @@ body.tv .lbr .pos{font-size:clamp(34px,5vw,56px)}
 </main>
 <footer><div class="wrap">Aucun compte, aucune appli : tout passe par des liens.</div></footer>
 
-<div class="sendbar" id="sendbar" hidden><div class="wrap"><span id="sendInfo"></span><button class="btn gold" type="button" data-share="picks">Envoyer mes pronos</button></div></div>
+<div class="sendbar" id="sendbar" hidden><div class="wrap"><span id="sendInfo"></span><button class="btn gold" type="button" data-send="1">Envoyer mes pronos</button></div></div>
 <button class="btn" id="tvExit" type="button" hidden>Quitter le grand écran</button>
 
 <dialog id="dlg">
@@ -324,20 +324,21 @@ function mergeGame(N){
     }
     N.host=S.host;
   }
+  N.since=S.since;
   const me=N.players.find(p=>p.name.toLowerCase()===meName);N.cur=me?me.id:null;
   S=N;resetDraft();
 }
 function packPicks(p){const k=picks(p),reg=id=>cand(id)?.region;return {n:p.name,w:reg(k.winner)||'',a:k.top15.map(reg),b:k.top5.map(reg),c:k.final.map(reg)}}
-function importPicks(o){
+function importPicks(o,onlyEmpty){
   if(!o||!o.n)throw 0;
   const rid=r=>S.cands.find(c=>c.region===r)?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(rid).filter(Boolean).slice(0,n);
   let p=byName(o.n);
-  if(!p){p={id:uid(),name:String(o.n).slice(0,20),color:COLORS[S.players.length%COLORS.length],picks:blank()};S.players.push(p)}
+  if(!p){p={id:uid(),name:String(o.n).slice(0,20),color:/^#[0-9a-f]{6}$/i.test(o.col)?o.col:COLORS[S.players.length%COLORS.length],picks:blank()};S.players.push(p)}
   const k=picks(p),inc={winner:rid(o.w)||null,top15:L(o.a,12),top5:L(o.b,5),final:L(o.c,5)};
   if(S.phase>=1)inc.top5=inc.top5.filter(id=>S.res.top15.includes(id));
   if(S.phase>=2)inc.final=inc.final.filter(id=>S.res.top5.includes(id));
   const open=[S.phase===0,S.phase===0,S.phase===1,S.phase===2];
-  FIELDS.forEach((f,i)=>{if(filled(inc[f])&&(open[i]||!filled(k[f])))k[f]=inc[f]});
+  FIELDS.forEach((f,i)=>{if(filled(inc[f])&&(onlyEmpty?!filled(k[f]):open[i]||!filled(k[f])))k[f]=inc[f]});
   return p.name;
 }
 function handleLink(h){
@@ -420,7 +421,7 @@ function renderPick(){
     h+=`<div class="card hi"><h2>C'est fini, ${esc(p.name)} !</h2><p>Tu termines ${r.pos===1?'<b>premier ou première</b>':r.pos+'e'} avec <span class="counter">${r.s.total} points</span>.</p></div>`;
   }
   const r=S.res;
-  if(ph<3)h+=`<div class="card hi"><p><b>Tes choix sont enregistrés sur ce téléphone.</b> ${S.host?'Si tu es l\'hôte, rien d\'autre à faire. Sinon, e':'E'}nvoie-les à l'hôte pour qu'ils comptent dans le classement :</p><button class="btn gold big" type="button" data-share="picks">Envoyer mes pronos</button></div>`;
+  if(ph<3)h+=`<div class="card hi"><p><b>Tes pronos partent automatiquement</b> quelques secondes après chaque choix. Tu peux aussi forcer l'envoi :</p><button class="btn gold big" type="button" data-send="1">Envoyer mes pronos</button><p class="mute" style="margin:10px 0 0">Ça ne marche pas ? <button class="btn ghost" type="button" data-share="picks">Envoyer par WhatsApp</button></p></div>`;
   h+=`<div class="card"><h3>Récap de tes pronos</h3><p><b>Ta Miss :</b> ${tagList(k.winner?[k.winner]:[],ph>=3?[r.final[0]]:null)}</p><p><b>Top 12 :</b> ${tagList(k.top15,ph>=1?r.top15:null)}</p>${ph>=1?`<p><b>Top 5 :</b> ${tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}${ph>=2?`<p><b>Classement :</b> ${finalTags(k.final,ph)}</p>`:''}</div>`;
   z.innerHTML=h;renderSend();
 }
@@ -491,11 +492,12 @@ addEventListener('hashchange',onHash);
 $('addPlayer').addEventListener('submit',e=>{e.preventDefault();const n=$('newName').value.trim();if(!n)return;
   if(byName(n)){toast('Ce prénom existe déjà');return}
   const p={id:uid(),name:n,color:COLORS[S.players.length%COLORS.length],picks:blank()};
-  S.players.push(p);if(!S.host||!S.cur)S.cur=p.id;$('newName').value='';save();render()});
+  S.players.push(p);if(!S.host||!S.cur)S.cur=p.id;$('newName').value='';save();render();queueSend()});
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
   if(ds.share){openShare(ds.share);return}
+  if(ds.send){sendPicks(true);return}
   if(ds.player){S.cur=ds.player;save();renderPlayers();renderPick();return}
   const p=player(S.cur);
   if(p&&(ds.win||ds.t15||ds.t5||ds.fin)){const k=picks(p);
@@ -503,7 +505,7 @@ document.addEventListener('click',e=>{
     else if(ds.t15&&S.phase===0)toggle(k.top15,ds.t15,12);
     else if(ds.t5&&S.phase===1)toggle(k.top5,ds.t5,5);
     else if(ds.fin&&S.phase===2)toggle(k.final,ds.fin,5);
-    save();renderPick();renderBoard();renderRes();return}
+    save();renderPick();renderBoard();renderRes();queueSend();return}
   if(ds.r15){toggle(draftRes.top15,ds.r15,12);renderRes();return}
   if(ds.r5){toggle(draftRes.top5,ds.r5,5);renderRes();return}
   if(ds.rf){toggle(draftRes.final,ds.rf,5);renderRes();return}
@@ -511,7 +513,7 @@ document.addEventListener('click',e=>{
     const k=['top15','top5','final'][S.phase];S.res[k]=[...draftRes[k]];S.phase++;
     if(S.phase===1)S.players.forEach(p=>{const k=picks(p);k.top5=k.top5.filter(id=>S.res.top15.includes(id))});
     if(S.phase===2)S.players.forEach(p=>{const k=picks(p);k.final=k.final.filter(id=>S.res.top5.includes(id))});
-    save();render();scrollTo(0,0);toast(S.phase===3?'Et voici la nouvelle Miss France !':'Étape validée');return}
+    save();render();scrollTo(0,0);toast(S.phase===3?'Et voici la nouvelle Miss France !':'Étape validée');pubResults();return}
   if(t.id==='back'){S.phase--;const k=['top15','top5','final'][S.phase];draftRes[k]=[...S.res[k]];S.res[k]=[];
     if(S.phase<2){S.res.final=[];draftRes.final=[]}if(S.phase<1){S.res.top5=[];draftRes.top5=[]}
     save();render();return}
@@ -541,7 +543,7 @@ $('importBtn').addEventListener('click',()=>{
 $('resetRes').addEventListener('click',()=>{S.res={top15:[],top5:[],final:[]};S.phase=0;resetDraft();save();render();toast('Résultats effacés')});
 $('resetAll').addEventListener('click',()=>{
   if(Date.now()-confirmAll>4000){confirmAll=Date.now();$('confirmMsg').textContent='Appuie encore une fois pour tout effacer (joueurs, pronos, résultats).';return}
-  S=fresh();resetDraft();save();render();$('confirmMsg').textContent='';toast('Nouvelle partie')});
+  const sv=S.since;S=fresh();S.since=sv;resetDraft();save();render();$('confirmMsg').textContent='';toast('Nouvelle partie')});
 
 /* ---------- résultats officiels publiés dans results.json ---------- */
 function applyOfficial(o){
@@ -559,7 +561,39 @@ async function pollOfficial(){
   if(location.protocol==='file:')return;
   try{const r=await fetch('results.json?t='+Date.now(),{cache:'no-store'});if(r.ok)applyOfficial(await r.json())}catch(e){}
 }
-render();onHash();pollOfficial();if(trimmed){save();setTimeout(()=>toast('Cette année c\'est un Top 12 : on a gardé tes 12 premiers choix, vérifie-les !'),400)}setInterval(pollOfficial,60000);
+/* ---------- synchro automatique via ntfy.sh ---------- */
+const ROOM='https://ntfy.sh/missfrance2027-202ade2f91a67277';
+let syncOk=null,sendTimer=null,pulling=false;
+function renderSync(){$('syncInfo').textContent=syncOk===null?'Connexion à la partie…':syncOk?'✓ Synchro automatique active : pronos et classement partagés entre tous les téléphones.':'⚠ Synchro automatique indisponible pour le moment : envoie tes pronos par WhatsApp.'}
+async function pub(o){const r=await fetch(ROOM,{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw new Error(r.status)}
+async function sendPicks(manual){
+  clearTimeout(sendTimer);const p=player(S.cur);if(!p){if(manual)toast('Choisis d\'abord ton prénom');return}
+  try{await pub({t:'p',...packPicks(p),col:p.color});syncOk=true;if(manual)toast(`Pronos de ${p.name} envoyés ✓`)}
+  catch(e){syncOk=false;if(manual){toast('Envoi automatique impossible : passe par WhatsApp');openShare('picks')}}
+  renderSync();
+}
+function queueSend(){clearTimeout(sendTimer);sendTimer=setTimeout(()=>sendPicks(false),5000)}
+function pubResults(){
+  const reg=id=>cand(id)?.region;
+  pub({t:'r',phase:S.phase,top15:S.res.top15.map(reg),top5:S.res.top5.map(reg),final:S.res.final.map(reg)}).catch(()=>{});
+}
+async function pull(){
+  if(pulling)return;pulling=true;
+  try{
+    const r=await fetch(ROOM+'/json?poll=1&since='+encodeURIComponent(S.since||'all'));if(!r.ok)throw 0;
+    const lines=(await r.text()).split('\n');let changed=false;const me=(player(S.cur)?.name||'').toLowerCase();
+    for(const line of lines){
+      let m,o;try{m=JSON.parse(line)}catch(e){continue}
+      if(!m||m.event!=='message')continue;S.since=m.id;
+      try{o=JSON.parse(m.message)}catch(e){continue}
+      if(o.t==='r'){applyOfficial(o);continue}
+      if(o.t==='p'&&o.n){try{importPicks(o,String(o.n).toLowerCase()===me);changed=true}catch(e){}}
+    }
+    syncOk=true;save();if(changed)render();
+  }catch(e){syncOk=false}
+  pulling=false;renderSync();
+}
+render();onHash();pollOfficial();pull();setInterval(pull,15000);addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});if(trimmed){save();setTimeout(()=>toast('Cette année c\'est un Top 12 : on a gardé tes 12 premiers choix, vérifie-les !'),400)}setInterval(pollOfficial,60000);
 addEventListener('visibilitychange',()=>{if(!document.hidden)pollOfficial()});
 }
 </script>

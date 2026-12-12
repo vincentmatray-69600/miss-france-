@@ -22,4 +22,4 @@ Un site d'une seule page (`index.html`) pour faire des pronostics Miss France en
 | Candidate trouvée dans le Top 5 | 3 |
 | Place exacte au classement final | 4 (10 pour la Miss France) |
 
-Les données restent dans le navigateur de chaque téléphone : elles ne voyagent que par les liens échangés.
+Les pronos et les résultats validés par l'hôte sont synchronisés automatiquement entre les téléphones via ntfy.sh (service public, sans compte). Les liens WhatsApp restent disponibles en secours.
