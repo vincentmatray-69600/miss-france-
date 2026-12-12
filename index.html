@@ -450,7 +450,7 @@ function renderRes(){
     h+=`<div class="card hi"><h2>Étape validée</h2><p>${msg}</p><button class="btn wa big" type="button" data-share="board">Partager le classement</button></div>`;
   }
   if(ph===0){
-    h+=`<div class="card"><h2>Le Top 15</h2>${waiting('top15',15)}<p>Quand il est annoncé, coche les 15 candidates. <span class="counter">${d.top15.length}/15</span></p>${picker(allIds(),d.top15,false,'data-r15')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.top15.length!==15?'disabled':''}>Valider le Top 15</button></div></div>`;
+    h+=`<div class="card"><p class="mute">Les résultats officiels arrivent aussi automatiquement sur tous les téléphones pendant la soirée (vérification toutes les minutes). Tu peux les saisir toi-même si tu es plus rapide.</p></div><div class="card"><h2>Le Top 15</h2>${waiting('top15',15)}<p>Quand il est annoncé, coche les 15 candidates. <span class="counter">${d.top15.length}/15</span></p>${picker(allIds(),d.top15,false,'data-r15')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.top15.length!==15?'disabled':''}>Valider le Top 15</button></div></div>`;
   }else if(ph===1){
     h+=`<div class="card"><h2>Le Top 5</h2>${waiting('top5',5)}<p>Coche les 5 finalistes. <span class="counter">${d.top5.length}/5</span></p>${picker(S.res.top15,d.top5,false,'data-r5')}<div class="row" style="margin-top:14px"><button class="btn gold big" id="valid" type="button" ${d.top5.length!==5?'disabled':''}>Valider le Top 5</button></div></div>`;
   }else if(ph===2){
@@ -534,7 +534,24 @@ $('resetAll').addEventListener('click',()=>{
   if(Date.now()-confirmAll>4000){confirmAll=Date.now();$('confirmMsg').textContent='Appuie encore une fois pour tout effacer (joueurs, pronos, résultats).';return}
   S=fresh();resetDraft();save();render();$('confirmMsg').textContent='';toast('Nouvelle partie')});
 
-render();onHash();
+/* ---------- résultats officiels publiés dans results.json ---------- */
+function applyOfficial(o){
+  if(!o||typeof o.phase!=='number')return;
+  const ph=Math.max(0,Math.min(3,o.phase|0));if(ph<=S.phase)return;
+  const rid=r=>S.cands.find(c=>c.region===r)?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(rid).filter(Boolean).slice(0,n);
+  const res={top15:L(o.top15,15),top5:L(o.top5,5),final:L(o.final,5)};
+  if(ph>=1&&res.top15.length!==15||ph>=2&&res.top5.length!==5||ph>=3&&res.final.length!==5)return;
+  S.res={top15:ph>=1?res.top15:[],top5:ph>=2?res.top5:[],final:ph>=3?res.final:[]};S.phase=ph;
+  S.players.forEach(p=>{const k=picks(p);if(ph>=1)k.top5=k.top5.filter(id=>S.res.top15.includes(id));if(ph>=2)k.final=k.final.filter(id=>S.res.top5.includes(id))});
+  resetDraft();save();render();
+  toast(['','Top 15 officiel annoncé : place aux pronos Top 5 !','Top 5 officiel annoncé : à vous le classement final !',`${label(cand(S.res.final[0]))} est Miss France !`][ph]);
+}
+async function pollOfficial(){
+  if(location.protocol==='file:')return;
+  try{const r=await fetch('results.json?t='+Date.now(),{cache:'no-store'});if(r.ok)applyOfficial(await r.json())}catch(e){}
+}
+render();onHash();pollOfficial();setInterval(pollOfficial,60000);
+addEventListener('visibilitychange',()=>{if(!document.hidden)pollOfficial()});
 }
 </script>
 </body>
