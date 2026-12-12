@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pronos Miss France</title>
+<meta name="claude:search" content="Jeu de pronostics familial pour la soirée Miss France : chaque joueur choisit son Top 15, son Top 5 puis le classement final au fil de l'émission. Les résultats saisis en direct calculent un classement avec points. Page bleu nuit et or avec couronne, façon tableau de score de soirée télé.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f5fb,#0a1033);--card:light-dark(#fff,#131b4d);--ink:light-dark(#141a3a,#f2f0fa);--mute:light-dark(#5b6085,#aab0d6);
+--line:light-dark(#dcdcec,#28316b);--navy:#10206b;--gold:#d9a92b;--gold2:light-dark(#9a7413,#f0c64e);--rose:#e0336f;--ok:light-dark(#0f7a4a,#4fd897)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Marcellus,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:radial-gradient(120% 140% at 80% 0%,#2a3fae 0%,#10206b 45%,#070e3a 100%);color:#fff;padding:28px 0 0;position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+header h1{font-size:clamp(34px,6vw,52px)}
+header p{color:#c9cff5;margin:8px 0 0;max-width:60ch}
+.crown{width:clamp(110px,22vw,220px);height:auto;filter:drop-shadow(0 8px 24px rgba(217,169,43,.45))}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:22px}
+.step{padding:10px 8px 12px;border-top:4px solid rgba(255,255,255,.18);color:#aab3e8;font-size:14px}
+.step b{display:block;color:#fff;font-weight:500;font-size:15px}
+.step.done{border-color:var(--gold);color:#e7d6a3}
+.step.now{border-color:var(--rose);color:#fff}
+.step.now b::after{content:" • en cours";color:#ff9ab9;font-weight:400;font-size:13px}
+nav{position:sticky;top:0;z-index:5;background:var(--navy);border-top:1px solid rgba(255,255,255,.1)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav button{flex:none;background:none;border:0;color:#c9cff5;padding:12px 16px;min-height:48px;border-bottom:3px solid transparent;font-weight:500}
+nav button[aria-selected=true]{color:#fff;border-color:var(--gold)}
+main{padding:24px 0 48px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.card h2{font-size:28px;margin-bottom:6px}
+.card h3{font-size:21px;margin-bottom:8px}
+.mute{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.btn{border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--navy);color:#fff}
+.btn.gold{background:var(--gold);color:#1b1400}
+.btn.ghost{background:none;border:2px solid var(--line);color:var(--ink)}
+.btn.rose{background:var(--rose)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],textarea,select{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;font-size:16px;width:100%}
+textarea{font:14px/1.4 ui-monospace,monospace;min-height:90px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.cand{position:relative;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px 10px 12px;min-height:60px}
+.cand small{display:block;color:var(--mute);font-size:13px;line-height:1.2}
+.cand b{font-weight:500;line-height:1.2;display:block}
+.cand[aria-pressed=true]{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 20%,var(--bg))}
+.cand .rk{position:absolute;top:-9px;right:-6px;background:var(--rose);color:#fff;border-radius:999px;font-size:13px;padding:1px 8px;font-weight:700}
+.cand:disabled{cursor:default}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--rose))}
+.counter{font-weight:700;color:var(--gold2)}
+.lb{display:grid;gap:10px}
+.lbr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.lbr .pos{font-family:Marcellus,serif;font-size:28px;text-align:center;color:var(--gold2)}
+.lbr .pts{font-size:28px;font-weight:700}
+.lbr .pts small{font-size:13px;font-weight:400;color:var(--mute)}
+.lbr.first{border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}
+.det{font-size:14px;color:var(--mute)}
+.final{display:grid;gap:6px;margin-top:10px}
+.slot{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line)}
+.slot span{color:var(--mute);font-size:14px}
+.slot.on{border-style:solid;border-color:var(--gold)}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:13px;margin:2px 3px 2px 0;background:var(--bg);border:1px solid var(--line)}
+.tag.hit{background:color-mix(in srgb,var(--ok) 18%,var(--card));border-color:var(--ok);color:var(--ok);font-weight:700}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.rules div{background:var(--bg);border-radius:10px;padding:12px}
+.rules b{font-size:24px;color:var(--gold2);font-family:Marcellus,serif}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) 44px;gap:6px;margin-bottom:6px}
+.x{background:none;border:2px solid var(--line);border-radius:10px;min-height:44px}
+details summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center}
+footer{color:var(--mute);font-size:14px;padding:20px 0 40px;border-top:1px solid var(--line)}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.crown{display:none}.step{font-size:12px}.step b{font-size:13px}.slot{grid-template-columns:96px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>Pronos Miss France</h1>
+        <p>Le jeu de la soirée en famille : chacun mise sur ses favorites à chaque étape de l'émission, et le classement se met à jour au fil des annonces.</p>
+      </div>
+      <svg class="crown" viewBox="0 0 220 160" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#d9a92b"/><stop offset="1" stop-color="#8a6510"/></linearGradient></defs>
+        <path d="M20 120 L10 40 L60 85 L110 18 L160 85 L210 40 L200 120 Z" fill="url(#g)" stroke="#fff3c4" stroke-width="2"/>
+        <rect x="20" y="118" width="180" height="24" rx="6" fill="url(#g)" stroke="#fff3c4" stroke-width="2"/>
+        <circle cx="110" cy="18" r="9" fill="#e0336f"/><circle cx="10" cy="40" r="7" fill="#fff"/><circle cx="210" cy="40" r="7" fill="#fff"/>
+        <circle cx="110" cy="96" r="12" fill="#e0336f" stroke="#fff3c4" stroke-width="2"/><circle cx="66" cy="104" r="7" fill="#7fb5ff"/><circle cx="154" cy="104" r="7" fill="#7fb5ff"/>
+        <circle cx="50" cy="130" r="4" fill="#fff"/><circle cx="80" cy="130" r="4" fill="#fff"/><circle cx="110" cy="130" r="4" fill="#fff"/><circle cx="140" cy="130" r="4" fill="#fff"/><circle cx="170" cy="130" r="4" fill="#fff"/>
+      </svg>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+</header>
+<nav><div class="wrap" role="tablist">
+  <button role="tab" data-tab="pronos" aria-selected="true">Mes pronos</button>
+  <button role="tab" data-tab="classement" aria-selected="false">Classement</button>
+  <button role="tab" data-tab="resultats" aria-selected="false">Résultats en direct</button>
+  <button role="tab" data-tab="reglages" aria-selected="false">Joueurs &amp; candidates</button>
+</div></nav>
+
+<main class="wrap">
+  <section id="pronos">
+    <div class="card">
+      <h2>Qui joue ?</h2>
+      <p class="mute" id="noPlayers">Ajoute les membres de la famille pour commencer.</p>
+      <div class="row" id="playerChips"></div>
+      <form class="row" id="addPlayer" style="margin-top:12px">
+        <input type="text" id="newName" placeholder="Prénom (ex. Mamie, Léa…)" maxlength="20" style="flex:1 1 200px;width:auto" aria-label="Prénom du joueur">
+        <button class="btn gold" type="submit">Ajouter</button>
+      </form>
+    </div>
+    <div id="pickZone"></div>
+  </section>
+
+  <section id="classement" hidden>
+    <div class="card">
+      <h2>Classement de la famille</h2>
+      <p class="mute" id="lbSub"></p>
+      <div class="lb" id="lb"></div>
+    </div>
+    <div class="card">
+      <h3>Les pronos de chacun</h3>
+      <p class="mute">Les pronos de l'étape en cours restent cachés jusqu'à l'annonce, pour éviter les copieurs. <button class="btn ghost" id="reveal" type="button" style="margin-left:6px">Tout révéler</button></p>
+      <div id="allPicks"></div>
+    </div>
+    <div class="card">
+      <h3>Barème</h3>
+      <div class="rules">
+        <div><b>10 pts</b><br>Ta Miss France (choisie avant l'émission) est couronnée. 3 pts si elle finit dans le Top 5.</div>
+        <div><b>1 pt</b><br>par candidate trouvée dans le Top 15.</div>
+        <div><b>3 pts</b><br>par candidate trouvée dans le Top 5.</div>
+        <div><b>4 pts</b><br>par place exacte au classement final, 10 pts pour la Miss France exacte.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="resultats" hidden>
+    <div class="card">
+      <h2>Résultats en direct</h2>
+      <p class="mute">À remplir par la personne qui tient la télécommande, au fil des annonces. Valider une étape ferme les pronos correspondants et ouvre l'étape suivante.</p>
+    </div>
+    <div id="resZone"></div>
+  </section>
+
+  <section id="reglages" hidden>
+    <div class="card">
+      <h2>Partager ses pronos entre téléphones</h2>
+      <p class="mute">Le jeu est enregistré sur cet appareil. Si chacun joue sur son téléphone, il copie son code et l'envoie à l'hôte (SMS, WhatsApp…), qui le colle ici. Pour tout transférer d'un coup, utilise la sauvegarde complète.</p>
+      <div class="row" style="margin:10px 0">
+        <select id="sharePlayer" style="flex:1 1 200px;width:auto" aria-label="Joueur à partager"></select>
+        <button class="btn" id="sharePlayerBtn" type="button">Copier le code du joueur</button>
+        <button class="btn ghost" id="shareAllBtn" type="button">Copier la sauvegarde complète</button>
+      </div>
+      <label for="importCode" class="mute">Coller un code reçu</label>
+      <textarea id="importCode" placeholder="MF1-…"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn gold" id="importBtn" type="button">Importer</button></div>
+    </div>
+    <div class="card">
+      <h3>Joueurs</h3>
+      <div id="playerEdit"></div>
+    </div>
+    <div class="card">
+      <h3>Candidates</h3>
+      <p class="mute">Les 30 régions sont préremplies. Ajoute le prénom de chaque Miss dès qu'il est connu (tu peux aussi ajouter ou retirer une région).</p>
+      <div id="candEdit"></div>
+      <div class="row" style="margin-top:8px"><button class="btn ghost" id="addCand" type="button">Ajouter une candidate</button></div>
+    </div>
+    <div class="card">
+      <h3>Remettre à zéro</h3>
+      <div class="row">
+        <button class="btn ghost" id="resetRes" type="button">Effacer les résultats seulement</button>
+        <button class="btn rose" id="resetAll" type="button">Tout effacer</button>
+      </div>
+      <p class="mute" id="confirmMsg"></p>
+    </div>
+  </section>
+</main>
+<footer><div class="wrap">Pronos enregistrés sur cet appareil · aucun compte nécessaire.</div></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const KEY='mf-pronos-v1';
+const REGIONS=['Alsace','Aquitaine','Auvergne','Bourgogne','Bretagne','Centre-Val de Loire','Champagne-Ardenne','Corse','Côte d\'Azur','Franche-Comté','Guadeloupe','Guyane','Île-de-France','Languedoc','Limousin','Lorraine','Martinique','Mayotte','Midi-Pyrénées','Nord-Pas-de-Calais','Normandie','Nouvelle-Calédonie','Pays de la Loire','Picardie','Poitou-Charentes','Provence','Réunion','Rhône-Alpes','Roussillon','Tahiti'];
+const COLORS=['#e0336f','#2f7bf6','#d9a92b','#19a974','#8e44ad','#ff7a1a','#00a3b4','#c0392b','#6d7a00','#5b4bd6'];
+const RANKS=['Miss France','1re dauphine','2e dauphine','3e dauphine','4e dauphine'];
+const STAGES=[
+  {t:'Avant l\'émission',d:'Top 15 + ta Miss'},
+  {t:'Top 15 annoncé',d:'Pronos Top 5'},
+  {t:'Top 5 annoncé',d:'Classement final'},
+  {t:'Couronnement',d:'Verdict'}];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=()=>({cands:REGIONS.map(r=>({id:uid(),region:r,name:''})),players:[],res:{top15:[],top5:[],final:[]},phase:0,cur:null});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.cands))S=fresh();
+let draftRes={top15:[...S.res.top15],top5:[...S.res.top5],final:[...S.res.final]};
+let revealAll=false,confirmAll=0;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const cand=id=>S.cands.find(c=>c.id===id);
+const label=c=>c?(c.name?c.name:'Miss '+c.region):'?';
+const sub=c=>c?(c.name?'Miss '+c.region:''):'';
+const player=id=>S.players.find(p=>p.id===id);
+const picks=p=>(p.picks||={winner:null,top15:[],top5:[],final:[]});
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+/* ---------- points ---------- */
+function score(p){
+  const k=picks(p),r=S.res,o={winner:0,top15:0,top5:0,final:0};
+  if(S.phase>=1)o.top15=k.top15.filter(id=>r.top15.includes(id)).length;
+  if(S.phase>=2)o.top5=3*k.top5.filter(id=>r.top5.includes(id)).length;
+  if(S.phase>=2&&k.winner&&r.top5.includes(k.winner))o.winner=3;
+  if(S.phase>=3){
+    if(k.winner&&r.final[0]===k.winner)o.winner=10;
+    k.final.forEach((id,i)=>{if(id&&r.final[i]===id)o.final+=i===0?10:4});
+  }
+  o.total=o.winner+o.top15+o.top5+o.final;return o;
+}
+
+function renderSteps(){
+  $('steps').innerHTML=STAGES.map((s,i)=>`<div class="step ${i<S.phase?'done':i===S.phase?'now':''}"><b>${s.t}</b>${s.d}</div>`).join('');
+}
+
+/* ---------- sélecteur de candidates ---------- */
+function picker(pool,sel,ordered,attr){
+  return `<div class="grid">${pool.map(id=>{const c=cand(id),i=sel.indexOf(id),on=i>=0;
+    return `<button type="button" class="cand" ${attr}="${esc(id)}" aria-pressed="${on}">${ordered&&on?`<span class="rk">${i+1}</span>`:''}<b>${esc(label(c))}</b><small>${esc(sub(c))}</small></button>`}).join('')}</div>`;
+}
+function toggle(arr,id,max){const i=arr.indexOf(id);if(i>=0)arr.splice(i,1);else if(arr.length<max)arr.push(id);else toast(`Maximum ${max} : retire d'abord une candidate`)}
+const allIds=()=>S.cands.map(c=>c.id);
+const finalSlots=arr=>`<div class="final">${RANKS.map((r,i)=>`<div class="slot ${arr[i]?'on':''}"><span>${r}</span><b>${arr[i]?esc(label(cand(arr[i]))):'—'}</b></div>`).join('')}</div>`;
+const tagList=(ids,ref)=>ids.length?ids.map(id=>`<span class="tag ${ref&&ref.includes(id)?'hit':''}">${esc(label(cand(id)))}</span>`).join(''):'<span class="mute">—</span>';
+const finalTags=(ids,ph)=>ids.length?ids.map((id,i)=>`<span class="tag ${ph>=3&&S.res.final[i]===id?'hit':''}">${i+1}. ${esc(label(cand(id)))}</span>`).join(''):'<span class="mute">—</span>';
+
+/* ---------- onglet pronos ---------- */
+function renderPlayers(){
+  $('noPlayers').hidden=S.players.length>0;
+  $('playerChips').innerHTML=S.players.map(p=>`<button type="button" class="chip" data-player="${esc(p.id)}" aria-pressed="${p.id===S.cur}"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button>`).join('');
+}
+function renderPick(){
+  const z=$('pickZone'),p=player(S.cur);
+  if(!p){z.innerHTML=S.players.length?'<div class="card"><p class="mute">Choisis ton prénom ci-dessus pour faire tes pronos.</p></div>':'';return}
+  const k=picks(p),ph=S.phase;let h='';
+  if(ph===0){
+    h+=`<div class="card"><h2>Ta Miss France</h2><p class="mute">Avant l'émission : qui sera couronnée ? (10 pts si tu as raison)</p>${picker(allIds(),k.winner?[k.winner]:[],false,'data-win')}</div>`;
+    h+=`<div class="card"><h2>Ton Top 15</h2><p>Choisis les 15 candidates qui passeront la première sélection. <span class="counter">${k.top15.length}/15</span></p><div class="bar"><i style="width:${k.top15.length/15*100}%"></i></div>${picker(allIds(),k.top15,false,'data-t15')}</div>`;
+  }else if(ph===1){
+    h+=`<div class="card"><h2>Ton Top 5</h2><p>Le Top 15 est tombé ! Parmi elles, lesquelles iront en finale ? <span class="counter">${k.top5.length}/5</span></p><div class="bar"><i style="width:${k.top5.length/5*100}%"></i></div>${picker(S.res.top15,k.top5,false,'data-t5')}</div>`;
+  }else if(ph===2){
+    h+=`<div class="card"><h2>Ton classement final</h2><p>Touche les finalistes dans l'ordre : d'abord ta Miss France, puis la 1re dauphine, etc. Touche à nouveau pour retirer.</p>${finalSlots(k.final)}${picker(S.res.top5,k.final,true,'data-fin')}</div>`;
+  }else{
+    h+=`<div class="card"><h2>C'est fini, ${esc(p.name)} !</h2><p>Tu termines avec <span class="counter">${score(p).total} points</span>. Va voir le classement.</p></div>`;
+  }
+  const r=S.res;
+  h+=`<div class="card"><h3>Récap de tes pronos</h3><p><b>Ta Miss :</b> ${tagList(k.winner?[k.winner]:[],ph>=3?[r.final[0]]:null)}</p><p><b>Top 15 :</b> ${tagList(k.top15,ph>=1?r.top15:null)}</p>${ph>=1?`<p><b>Top 5 :</b> ${tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}${ph>=2?`<p><b>Classement :</b> ${finalTags(k.final,ph)}</p>`:''}</div>`;
+  z.innerHTML=h;
+}
+
+/* ---------- onglet classement ---------- */
+function renderBoard(){
+  const rows=S.players.map(p=>({p,s:score(p)})).sort((a,b)=>b.s.total-a.s.total);
+  const max=Math.max(1,...rows.map(r=>r.s.total));
+  $('lbSub').textContent=S.phase===0?'Les points tombent dès que le Top 15 est annoncé.':S.phase===3?'Classement définitif.':'Classement provisoire, il reste des points à gagner.';
+  let pos=0,last=null;
+  $('lb').innerHTML=rows.length?rows.map((r,i)=>{if(r.s.total!==last){pos=i+1;last=r.s.total}
+    return `<div class="lbr ${pos===1&&r.s.total>0?'first':''}"><div class="pos">${pos}</div><div><b style="display:flex;align-items:center;gap:8px"><span class="dot" style="background:${esc(r.p.color)}"></span>${esc(r.p.name)}</b><div class="bar"><i style="width:${r.s.total/max*100}%"></i></div><div class="det">Miss ${r.s.winner} · Top 15 ${r.s.top15} · Top 5 ${r.s.top5} · Final ${r.s.final}</div></div><div class="pts">${r.s.total}<small> pts</small></div></div>`}).join(''):'<p class="mute">Aucun joueur pour l\'instant.</p>';
+  $('reveal').textContent=revealAll?'Masquer l\'étape en cours':'Tout révéler';
+  const ph=S.phase,r=S.res,hid=n=>`<span class="mute">${n} choisie(s), caché</span>`;
+  $('allPicks').innerHTML=S.players.map(p=>{const k=picks(p),h0=ph===0&&!revealAll,h1=ph===1&&!revealAll,h2=ph===2&&!revealAll;
+    return `<details><summary><span class="dot" style="background:${esc(p.color)};margin-right:8px"></span>${esc(p.name)}</summary>
+    <p><b>Ta Miss :</b> ${h0?hid(k.winner?1:0):tagList(k.winner?[k.winner]:[],ph>=3?[r.final[0]]:null)}</p>
+    <p><b>Top 15 :</b> ${h0?hid(k.top15.length):tagList(k.top15,ph>=1?r.top15:null)}</p>
+    ${ph>=1?`<p><b>Top 5 :</b> ${h1?hid(k.top5.length):tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}
+    ${ph>=2?`<p><b>Classement :</b> ${h2?hid(k.final.length):finalTags(k.final,ph)}</p>`:''}</details>`}).join('')||'<p class="mute">—</p>';
+}
+
+/* ---------- onglet résultats ---------- */
+function renderRes(){
+  const ph=S.phase,d=draftRes;let h='';
+  if(ph===0){
+    h+=`<div class="card"><h2>Le Top 15</h2><p>Coche les 15 candidates annoncées. <span class="counter">${d.top15.length}/15</span></p>${picker(allIds(),d.top15,false,'data-r15')}<div class="row" style="margin-top:14px"><button class="btn gold" id="valid" type="button" ${d.top15.length!==15?'disabled':''}>Valider le Top 15 et fermer ces pronos</button></div></div>`;
+  }else if(ph===1){
+    h+=`<div class="card"><h2>Le Top 5</h2><p>Coche les 5 finalistes. <span class="counter">${d.top5.length}/5</span></p>${picker(S.res.top15,d.top5,false,'data-r5')}<div class="row" style="margin-top:14px"><button class="btn gold" id="valid" type="button" ${d.top5.length!==5?'disabled':''}>Valider le Top 5 et fermer ces pronos</button></div></div>`;
+  }else if(ph===2){
+    h+=`<div class="card"><h2>Le couronnement</h2><p>Touche les finalistes dans l'ordre du classement, en commençant par la Miss France. À la télé, la 4e dauphine est annoncée en premier : remplis quand tout est connu.</p>${finalSlots(d.final)}${picker(S.res.top5,d.final,true,'data-rf')}<div class="row" style="margin-top:14px"><button class="btn gold" id="valid" type="button" ${d.final.length!==5?'disabled':''}>Couronner et afficher le classement</button></div></div>`;
+  }else{
+    h+=`<div class="card"><h2>${esc(label(cand(S.res.final[0])))} est Miss France !</h2>${finalSlots(S.res.final)}</div>`;
+  }
+  if(ph>0)h+=`<div class="card"><div class="row"><button class="btn ghost" id="back" type="button">Revenir à l'étape précédente</button><span class="mute">En cas d'erreur de saisie : les pronos de l'étape se rouvrent.</span></div></div>`;
+  $('resZone').innerHTML=h;
+}
+
+/* ---------- onglet réglages ---------- */
+function renderSettings(){
+  $('sharePlayer').innerHTML=S.players.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+  $('sharePlayerBtn').disabled=!S.players.length;
+  $('playerEdit').innerHTML=S.players.length?S.players.map(p=>`<div class="edit"><input type="text" value="${esc(p.name)}" data-pname="${esc(p.id)}" maxlength="20" aria-label="Prénom"><span class="row"><span class="dot" style="background:${esc(p.color)};width:20px;height:20px"></span><span class="mute">${score(p).total} pts</span></span><button class="x" type="button" data-pdel="${esc(p.id)}" aria-label="Retirer ${esc(p.name)}">✕</button></div>`).join(''):'<p class="mute">Aucun joueur.</p>';
+  $('candEdit').innerHTML=S.cands.map(c=>`<div class="edit"><input type="text" value="${esc(c.region)}" data-creg="${esc(c.id)}" aria-label="Région"><input type="text" value="${esc(c.name)}" data-cname="${esc(c.id)}" placeholder="Prénom Nom" aria-label="Nom de Miss ${esc(c.region)}"><button class="x" type="button" data-cdel="${esc(c.id)}" aria-label="Retirer ${esc(c.region)}">✕</button></div>`).join('');
+}
+
+function render(){renderSteps();renderPlayers();renderPick();renderBoard();renderRes();renderSettings()}
+
+/* ---------- événements ---------- */
+function showTab(name){const b=document.querySelector(`[data-tab="${name}"]`);if(!b)return;
+  document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!==name)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
+  showTab(b.dataset.tab);try{history.replaceState(null,'','#'+b.dataset.tab)}catch(err){}});
+showTab(location.hash.slice(1)||'pronos');
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)||'pronos'));
+
+$('addPlayer').addEventListener('submit',e=>{e.preventDefault();const n=$('newName').value.trim();if(!n)return;
+  if(S.players.some(p=>p.name.toLowerCase()===n.toLowerCase())){toast('Ce prénom existe déjà');return}
+  const p={id:uid(),name:n,color:COLORS[S.players.length%COLORS.length],picks:{winner:null,top15:[],top5:[],final:[]}};
+  S.players.push(p);S.cur=p.id;$('newName').value='';save();render()});
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const ds=t.dataset;
+  if(ds.player){S.cur=ds.player;save();renderPlayers();renderPick();return}
+  const p=player(S.cur);
+  if(p&&(ds.win||ds.t15||ds.t5||ds.fin)){const k=picks(p);
+    if(ds.win&&S.phase===0)k.winner=k.winner===ds.win?null:ds.win;
+    else if(ds.t15&&S.phase===0)toggle(k.top15,ds.t15,15);
+    else if(ds.t5&&S.phase===1)toggle(k.top5,ds.t5,5);
+    else if(ds.fin&&S.phase===2)toggle(k.final,ds.fin,5);
+    save();renderPick();renderBoard();return}
+  if(ds.r15){toggle(draftRes.top15,ds.r15,15);renderRes();return}
+  if(ds.r5){toggle(draftRes.top5,ds.r5,5);renderRes();return}
+  if(ds.rf){toggle(draftRes.final,ds.rf,5);renderRes();return}
+  if(t.id==='valid'){
+    const k=['top15','top5','final'][S.phase];S.res[k]=[...draftRes[k]];S.phase++;
+    if(S.phase===1)S.players.forEach(p=>{const k=picks(p);k.top5=k.top5.filter(id=>S.res.top15.includes(id))});
+    if(S.phase===2)S.players.forEach(p=>{const k=picks(p);k.final=k.final.filter(id=>S.res.top5.includes(id))});
+    save();render();toast(S.phase===3?'Et voici la nouvelle Miss France !':'Étape validée, place aux pronos suivants');return}
+  if(t.id==='back'){S.phase--;const k=['top15','top5','final'][S.phase];draftRes[k]=[...S.res[k]];S.res[k]=[];
+    if(S.phase<2){S.res.final=[];draftRes.final=[]}if(S.phase<1){S.res.top5=[];draftRes.top5=[]}
+    save();render();return}
+  if(t.id==='reveal'){revealAll=!revealAll;renderBoard();return}
+  if(ds.pdel){S.players=S.players.filter(p=>p.id!==ds.pdel);if(S.cur===ds.pdel)S.cur=null;save();render();return}
+  if(ds.cdel){if(S.phase>0){toast('Impossible pendant l\'émission');return}S.cands=S.cands.filter(c=>c.id!==ds.cdel);
+    S.players.forEach(p=>{const k=picks(p);k.top15=k.top15.filter(i=>i!==ds.cdel);if(k.winner===ds.cdel)k.winner=null});
+    draftRes.top15=draftRes.top15.filter(i=>i!==ds.cdel);save();render();return}
+  if(t.id==='addCand'){if(S.phase>0){toast('Impossible pendant l\'émission');return}S.cands.push({id:uid(),region:'Nouvelle région',name:''});save();render();return}
+});
+document.addEventListener('change',e=>{const t=e.target,ds=t.dataset;
+  if(ds.pname){const p=player(ds.pname),v=t.value.trim();if(p&&v)p.name=v;else t.value=p?p.name:''}
+  else if(ds.creg){const c=cand(ds.creg);if(c)c.region=t.value.trim()||c.region}
+  else if(ds.cname){const c=cand(ds.cname);if(c)c.name=t.value.trim()}
+  else return;save();renderPlayers();renderPick();renderBoard();renderRes()});
+
+/* ---------- partage par code ---------- */
+const enc=o=>'MF1-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^MF1-/,'')))));
+async function copy(txt,msg){
+  try{await navigator.clipboard.writeText(txt);toast(msg)}
+  catch(e){$('importCode').value=txt;$('importCode').select();toast('Code affiché ci-dessous : copie-le à la main')}
+}
+$('sharePlayerBtn').addEventListener('click',()=>{const p=player($('sharePlayer').value);if(!p)return;
+  const k=picks(p),reg=id=>cand(id)?.region;
+  copy(enc({t:'p',n:p.name,w:reg(k.winner),a:k.top15.map(reg),b:k.top5.map(reg),c:k.final.map(reg)}),`Code de ${p.name} copié`)});
+$('shareAllBtn').addEventListener('click',()=>copy(enc({t:'all',s:S}),'Sauvegarde complète copiée'));
+$('importBtn').addEventListener('click',()=>{
+  let o;try{o=dec($('importCode').value)}catch(e){toast('Code illisible');return}
+  if(o&&o.t==='all'&&o.s&&Array.isArray(o.s.cands)&&Array.isArray(o.s.players)&&o.s.res){S=o.s;draftRes={top15:[...S.res.top15],top5:[...S.res.top5],final:[...S.res.final]};save();render();$('importCode').value='';toast('Partie importée');return}
+  if(!o||o.t!=='p'||!o.n){toast('Code inconnu');return}
+  const byReg=r=>S.cands.find(c=>c.region===r)?.id,ids=a=>(Array.isArray(a)?a:[]).map(byReg).filter(Boolean);
+  let p=S.players.find(x=>x.name.toLowerCase()===String(o.n).toLowerCase());
+  if(!p){p={id:uid(),name:String(o.n).slice(0,20),color:COLORS[S.players.length%COLORS.length]};S.players.push(p)}
+  p.picks={winner:byReg(o.w)||null,top15:ids(o.a).slice(0,15),top5:ids(o.b).slice(0,5),final:ids(o.c).slice(0,5)};
+  save();render();$('importCode').value='';toast(`Pronos de ${p.name} importés`)});
+
+$('resetRes').addEventListener('click',()=>{S.res={top15:[],top5:[],final:[]};S.phase=0;draftRes={top15:[],top5:[],final:[]};save();render();toast('Résultats effacés')});
+$('resetAll').addEventListener('click',()=>{
+  if(Date.now()-confirmAll>4000){confirmAll=Date.now();$('confirmMsg').textContent='Appuie encore une fois pour tout effacer (joueurs, pronos, résultats).';return}
+  S=fresh();draftRes={top15:[],top5:[],final:[]};save();render();$('confirmMsg').textContent='';toast('Nouvelle partie')});
+
+render();
+}
+</script>
+</body>
+</html>
