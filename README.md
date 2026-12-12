@@ -8,7 +8,7 @@ Un site d'une seule page (`index.html`) pour faire des pronostics Miss France en
 3. Après une minute, le site est en ligne à `https://<utilisateur>.github.io/miss-france-/`.
 
 ## Déroulé de la soirée
-1. **L'hôte** ajoute les prénoms de la famille (et le nom des candidates dans *Réglages*), puis touche **Envoyer l'invitation** → WhatsApp / SMS.
+1. **L'hôte** ajoute les prénoms de la famille (les 31 candidates 2027 sont déjà préremplies, modifiables dans *Réglages*), puis touche **Envoyer l'invitation** → WhatsApp / SMS.
 2. **Chacun** ouvre le lien, touche son prénom, fait ses pronos (sa Miss + son Top 15) et touche **Envoyer mes pronos**. L'hôte touche le lien reçu : les pronos sont enregistrés.
 3. **Top 15 annoncé** : l'hôte coche les 15 dans *Résultats*, valide, puis **Partager le classement**. Ce lien donne le classement et ouvre les pronos Top 5 sur le téléphone de chacun.
 4. Même chose pour le **Top 5** (classement final à pronostiquer), puis le **couronnement**.

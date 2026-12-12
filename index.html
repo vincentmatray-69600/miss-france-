@@ -205,7 +205,7 @@ body.tv .lbr .pos{font-size:clamp(34px,5vw,56px)}
     </div>
     <div class="card">
       <h3>Candidates</h3>
-      <p class="mute">Les 30 régions sont préremplies. Ajoute le prénom de chaque Miss dès qu'il est connu, avant d'envoyer l'invitation.</p>
+      <p class="mute">Les 31 candidates de Miss France 2027 sont préremplies. Tu peux corriger un nom ou une région si besoin, avant d'envoyer l'invitation.</p>
       <div id="candEdit"></div>
       <div class="row" style="margin-top:8px"><button class="btn ghost" id="addCand" type="button">Ajouter une candidate</button></div>
     </div>
@@ -240,7 +240,7 @@ body.tv .lbr .pos{font-size:clamp(34px,5vw,56px)}
 <script>
 {
 const KEY='mf-pronos-v1';
-const REGIONS=['Alsace','Aquitaine','Auvergne','Bourgogne','Bretagne','Centre-Val de Loire','Champagne-Ardenne','Corse','Côte d\'Azur','Franche-Comté','Guadeloupe','Guyane','Île-de-France','Languedoc','Limousin','Lorraine','Martinique','Mayotte','Midi-Pyrénées','Nord-Pas-de-Calais','Normandie','Nouvelle-Calédonie','Pays de la Loire','Picardie','Poitou-Charentes','Provence','Réunion','Rhône-Alpes','Roussillon','Tahiti'];
+const MISSES=[['Alsace','Chiara Blazevic'],['Aquitaine','Solène Videau'],['Auvergne','Lina Berthelier'],['Bourgogne','Ilona Perrot'],['Bretagne','Margot Ferré-Bernard'],['Centre-Val de Loire','Justine Bourrelier'],['Champagne-Ardenne','Céline Leduc'],['Corse','Satine Nomary'],['Côte d\'Azur','May Haoues'],['Franche-Comté','Emma Ninot'],['Guadeloupe','Julia Désirée'],['Guyane','Sandra Justine'],['Île-de-France','Camilla Alash'],['Languedoc','Candice Gauch'],['Limousin','Élise Escuriol'],['Lorraine','Léane Froment'],['Martinique','Maureen-Alycia Lucéa-Merlin'],['Mayotte','Emma Saïd Issouf'],['Midi-Pyrénées','Carla Rachail'],['Nord-Pas-de-Calais','Shana Mendes'],['Normandie','Pauline Gourlez'],['Nouvelle-Calédonie','Lana Prost'],['Pays de la Loire','Maëlle Hamon'],['Picardie','Marie Villez'],['Poitou-Charentes','Mandy Goudal'],['Provence','Ophélie Vitalbo'],['Réunion','Laetitia Roguet'],['Rhône-Alpes','Julia Grid-Costantino'],['Roussillon','Juliette Gauthier'],['Saint-Martin et Saint-Barthélemy','Naïla Parotte'],['Tahiti','Leia Diard']];
 const COLORS=['#e0336f','#2f7bf6','#d9a92b','#19a974','#8e44ad','#ff7a1a','#00a3b4','#c0392b','#6d7a00','#5b4bd6'];
 const RANKS=['Miss France','1re dauphine','2e dauphine','3e dauphine','4e dauphine'];
 const FIELDS=['winner','top15','top5','final'];
@@ -251,12 +251,14 @@ const STAGES=[
   {t:'Couronnement',d:'Verdict'}];
 const uid=()=>Math.random().toString(36).slice(2,9);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({cands:REGIONS.map(r=>({id:uid(),region:r,name:''})),players:[],res:{top15:[],top5:[],final:[]},phase:0,cur:null,host:true});
+const fresh=()=>({cands:MISSES.map(([r,n])=>({id:uid(),region:r,name:n})),players:[],res:{top15:[],top5:[],final:[]},phase:0,cur:null,host:true});
 const blank=()=>({winner:null,top15:[],top5:[],final:[]});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.cands))S=fresh();
 if(S.host===undefined)S.host=true;
+/* ajoute les noms 2027 aux parties enregistrées avant leur publication */
+for(const [r,n] of MISSES){const c=S.cands.find(x=>x.region===r);if(c){if(!c.name)c.name=n}else if(S.phase===0)S.cands.push({id:uid(),region:r,name:n})}
 let draftRes;const resetDraft=()=>{draftRes={top15:[...S.res.top15],top5:[...S.res.top5],final:[...S.res.final]}};resetDraft();
 let revealAll=false,confirmAll=0;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
