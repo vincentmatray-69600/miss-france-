@@ -417,12 +417,13 @@ function renderPick(){
     h+=`<div class="card hi"><h2>C'est fini, ${esc(p.name)} !</h2><p>Tu termines ${r.pos===1?'<b>premier ou première</b>':r.pos+'e'} avec <span class="counter">${r.s.total} points</span>.</p></div>`;
   }
   const r=S.res;
+  if(ph<3)h+=`<div class="card hi"><p><b>Tes choix sont enregistrés sur ce téléphone.</b> ${S.host?'Si tu es l\'hôte, rien d\'autre à faire. Sinon, e':'E'}nvoie-les à l'hôte pour qu'ils comptent dans le classement :</p><button class="btn gold big" type="button" data-share="picks">Envoyer mes pronos</button></div>`;
   h+=`<div class="card"><h3>Récap de tes pronos</h3><p><b>Ta Miss :</b> ${tagList(k.winner?[k.winner]:[],ph>=3?[r.final[0]]:null)}</p><p><b>Top 15 :</b> ${tagList(k.top15,ph>=1?r.top15:null)}</p>${ph>=1?`<p><b>Top 5 :</b> ${tagList(k.top5,ph>=2?r.top5:null)}</p>`:''}${ph>=2?`<p><b>Classement :</b> ${finalTags(k.final,ph)}</p>`:''}</div>`;
   z.innerHTML=h;renderSend();
 }
 function renderSend(){
   const p=player(S.cur),bar=$('sendbar');
-  bar.hidden=S.host||!p||S.phase>=3;if(bar.hidden)return;
+  bar.hidden=!p||S.phase>=3;if(bar.hidden)return;
   const k=picks(p);
   $('sendInfo').innerHTML=S.phase===0?`Miss <b>${k.winner?'✓':'—'}</b> · Top 15 <b>${k.top15.length}/15</b>`:S.phase===1?`Top 5 <b>${k.top5.length}/5</b>`:`Classement <b>${k.final.length}/5</b>`;
 }
