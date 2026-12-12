@@ -397,7 +397,7 @@ function renderPlayers(){
   const me=player(S.cur);
   $('hostIntro').hidden=!S.host||S.phase>0;
   $('whoTitle').textContent=S.host?'Qui joue ?':me?`Tu joues : ${me.name}`:'C\'est qui ?';
-  $('whoHelp').textContent=!S.players.length?'Ajoute les membres de la famille pour commencer.':S.host?'Touche un prénom pour faire ses pronos sur ce téléphone.':me?'Pas toi ? Touche ton prénom.':'Touche ton prénom (ou ajoute-le s\'il manque).';
+  $('whoHelp').textContent=!S.players.length?(S.host?'Ajoute les membres de la famille pour commencer.':'Bienvenue ! Écris ton prénom puis touche Ajouter.'):S.host?'Touche un prénom pour faire ses pronos sur ce téléphone.':me?'Pas toi ? Touche ton prénom.':'Touche ton prénom (ou ajoute-le s\'il manque).';
   $('playerChips').innerHTML=S.players.map(p=>`<button type="button" class="chip" data-player="${esc(p.id)}" aria-pressed="${p.id===S.cur}"><span class="dot" style="background:${esc(p.color)}"></span>${esc(p.name)}</button>`).join('');
   $('tabRes').hidden=!S.host;$('hostSw').checked=S.host;
 }
@@ -478,6 +478,7 @@ document.querySelector('nav').addEventListener('click',e=>{const b=e.target.clos
   showTab(b.dataset.tab);try{history.replaceState(null,'','#'+b.dataset.tab)}catch(err){}scrollTo(0,0)});
 function onHash(){
   if(handleLink(location.hash)){try{history.replaceState(null,'',base())}catch(e){}return}
+  if(location.hash==='#jouer'){if(!S.players.length&&S.phase===0){S.host=false;save();render()}try{history.replaceState(null,'',base())}catch(e){}showTab('pronos');return}
   showTab(location.hash.slice(1)||'pronos');
 }
 addEventListener('hashchange',onHash);
