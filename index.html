@@ -298,14 +298,14 @@ const unb64=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'
 const base=()=>location.href.split('#')[0];
 function packGame(){
   const ix=id=>S.cands.findIndex(c=>c.id===id),L=a=>a.map(ix).filter(i=>i>=0);
-  return {v:1,c:S.cands.map(c=>[c.region,c.name]),ph:S.phase,r:[L(S.res.top15),L(S.res.top5),L(S.res.final)],
+  return {v:1,c:S.cands.map(c=>[c.region,c.name]),ph:S.phase,r:[L(S.res.top15),L(S.res.top5),S.res.final.map(ix)],
     p:S.players.map(p=>{const k=picks(p);return [p.name,p.color,k.winner?ix(k.winner):-1,L(k.top15),L(k.top5),L(k.final)]})};
 }
 function unpackGame(G){
   if(!G||!Array.isArray(G.c)||!Array.isArray(G.p)||!Array.isArray(G.r))throw 0;
   const cands=G.c.slice(0,60).map(x=>({id:uid(),region:String(x[0]).slice(0,40),name:String(x[1]||'').slice(0,60)}));
   const id=i=>cands[i]?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(id).filter(Boolean).slice(0,n);
-  return {cands,phase:Math.max(0,Math.min(3,G.ph|0)),res:{top15:L(G.r[0],12),top5:L(G.r[1],5),final:L(G.r[2],5)},
+  return {cands,phase:Math.max(0,Math.min(3,G.ph|0)),res:{top15:L(G.r[0],12),top5:L(G.r[1],5),final:(Array.isArray(G.r[2])?G.r[2]:[]).slice(0,5).map(i=>id(i)||null)},
     players:G.p.slice(0,40).map(x=>({id:uid(),name:String(x[0]).slice(0,20),color:/^#[0-9a-f]{6}$/i.test(x[1])?x[1]:'#888888',
       picks:{winner:id(x[2])||null,top15:L(x[3],12),top5:L(x[4],5),final:L(x[5],5)}})),cur:null,host:false};
 }
@@ -314,7 +314,7 @@ function mergeGame(N){
   const meName=(player(S.cur)?.name||'').toLowerCase();
   if(!fresh0){
     const reg=id=>cand(id)?.region,nid=r=>N.cands.find(c=>c.region===r)?.id,remap=a=>a.map(reg).map(nid).filter(Boolean);
-    if(S.phase>N.phase){N.phase=S.phase;N.res={top15:remap(S.res.top15),top5:remap(S.res.top5),final:remap(S.res.final)}}
+    if(S.phase>N.phase){N.phase=S.phase;N.res={top15:remap(S.res.top15),top5:remap(S.res.top5),final:S.res.final.map(reg).map(r=>nid(r)||null)}}
     for(const lp of S.players){
       const k=picks(lp),loc={winner:k.winner?nid(reg(k.winner))||null:null,top15:remap(k.top15),top5:remap(k.top5),final:remap(k.final)};
       const np=N.players.find(p=>p.name.toLowerCase()===lp.name.toLowerCase());
@@ -550,8 +550,8 @@ function applyOfficial(o){
   if(!o||typeof o.phase!=='number')return;
   const ph=Math.max(0,Math.min(3,o.phase|0));if(ph<=S.phase)return;
   const rid=r=>S.cands.find(c=>c.region===r)?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(rid).filter(Boolean).slice(0,n);
-  const res={top15:L(o.top15,12),top5:L(o.top5,5),final:L(o.final,5)};
-  if(ph>=1&&res.top15.length!==12||ph>=2&&res.top5.length!==5||ph>=3&&res.final.length!==5)return;
+  const res={top15:L(o.top15,12),top5:L(o.top5,5),final:(Array.isArray(o.final)?o.final:[]).slice(0,5).map(r=>rid(r)||null)};
+  if(ph>=1&&res.top15.length<11||ph>=2&&res.top5.length!==5||ph>=3&&!res.final[0])return;
   S.res={top15:ph>=1?res.top15:[],top5:ph>=2?res.top5:[],final:ph>=3?res.final:[]};S.phase=ph;
   S.players.forEach(p=>{const k=picks(p);if(ph>=1)k.top5=k.top5.filter(id=>S.res.top15.includes(id));if(ph>=2)k.final=k.final.filter(id=>S.res.top5.includes(id))});
   resetDraft();save();render();
