@@ -509,12 +509,12 @@ document.addEventListener('click',e=>{
   if(ds.r15){toggle(draftRes.top15,ds.r15,12);renderRes();return}
   if(ds.r5){toggle(draftRes.top5,ds.r5,5);renderRes();return}
   if(ds.rf){toggle(draftRes.final,ds.rf,5);renderRes();return}
-  if(t.id==='valid'){
+  if(t.id==='valid'){S.offv=null;
     const k=['top15','top5','final'][S.phase];S.res[k]=[...draftRes[k]];S.phase++;
     if(S.phase===1)S.players.forEach(p=>{const k=picks(p);k.top5=k.top5.filter(id=>S.res.top15.includes(id))});
     if(S.phase===2)S.players.forEach(p=>{const k=picks(p);k.final=k.final.filter(id=>S.res.top5.includes(id))});
     save();render();scrollTo(0,0);toast(S.phase===3?'Et voici la nouvelle Miss France !':'Étape validée');pubResults();return}
-  if(t.id==='back'){S.phase--;const k=['top15','top5','final'][S.phase];draftRes[k]=[...S.res[k]];S.res[k]=[];
+  if(t.id==='back'){S.offv=null;S.phase--;const k=['top15','top5','final'][S.phase];draftRes[k]=[...S.res[k]];S.res[k]=[];
     if(S.phase<2){S.res.final=[];draftRes.final=[]}if(S.phase<1){S.res.top5=[];draftRes.top5=[]}
     save();render();return}
   if(t.id==='reveal'){revealAll=!revealAll;renderBoard();return}
@@ -548,14 +548,17 @@ $('resetAll').addEventListener('click',()=>{
 /* ---------- résultats officiels publiés dans results.json ---------- */
 function applyOfficial(o){
   if(!o||typeof o.phase!=='number')return;
-  const ph=Math.max(0,Math.min(3,o.phase|0));if(ph<=S.phase)return;
+  const ph=Math.max(0,Math.min(3,o.phase|0)),ver=String(o.v||'');
+  const partial=S.res.top15.length<12||S.res.final.some(x=>!x);
+  const upd=ph===S.phase&&ph>0&&ver&&S.offv!==ver&&(S.offv||partial);
+  if(ph<S.phase||ph===S.phase&&!upd)return;
   const rid=r=>S.cands.find(c=>c.region===r)?.id,L=(a,n)=>(Array.isArray(a)?a:[]).map(rid).filter(Boolean).slice(0,n);
   const res={top15:L(o.top15,12),top5:L(o.top5,5),final:(Array.isArray(o.final)?o.final:[]).slice(0,5).map(r=>rid(r)||null)};
   if(ph>=1&&res.top15.length<11||ph>=2&&res.top5.length!==5||ph>=3&&!res.final[0])return;
-  S.res={top15:ph>=1?res.top15:[],top5:ph>=2?res.top5:[],final:ph>=3?res.final:[]};S.phase=ph;
+  S.res={top15:ph>=1?res.top15:[],top5:ph>=2?res.top5:[],final:ph>=3?res.final:[]};S.phase=ph;S.offv=ver;
   S.players.forEach(p=>{const k=picks(p);if(ph>=1)k.top5=k.top5.filter(id=>S.res.top15.includes(id));if(ph>=2)k.final=k.final.filter(id=>S.res.top5.includes(id))});
   resetDraft();save();render();
-  toast(['','Top 12 officiel annoncé : place aux pronos Top 5 !','Top 5 officiel annoncé : à vous le classement final !',`${label(cand(S.res.final[0]))} est Miss France !`][ph]);
+  toast(upd?'Résultats officiels complétés : classement mis à jour':['','Top 12 officiel annoncé : place aux pronos Top 5 !','Top 5 officiel annoncé : à vous le classement final !',`${label(cand(S.res.final[0]))} est Miss France !`][ph]);
 }
 async function pollOfficial(){
   if(location.protocol==='file:')return;
